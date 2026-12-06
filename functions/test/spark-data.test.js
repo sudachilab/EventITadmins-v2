@@ -25,6 +25,13 @@ test("Firestore timestamp-like values serialize to ISO without exposing SDK obje
     });
 });
 
+test("participant name falls back to creatorName when the source has no name field", async () => {
+    const { participantResponse } = await dataModule;
+    const participant = participantResponse("participant-1", { creatorName: "登録者名" });
+    assert.equal(participant.name, "登録者名");
+    assert.equal(participant.creator_name, "登録者名");
+});
+
 test("QR entry URLs preserve local emulator mode without exposing the token in the request path", async () => {
     const { createQrEntryUrl } = await dataModule;
     const token = "local-test-token";

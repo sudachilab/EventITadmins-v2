@@ -652,6 +652,33 @@
             currentUserId: context.user.uid
         };
         const url = new URL(path, window.location.origin);
+        if (method === "POST" && url.pathname === "/api/admin/participants/sync") {
+            const region = "asia-northeast2";
+            const projectId = context.app.options.projectId;
+            const endpoint = context.useEmulators
+                ? `http://127.0.0.1:5001/${projectId}/${region}/api`
+                : `https://${region}-${projectId}.cloudfunctions.net/api`;
+            const response = await fetch(`${endpoint}/api/admin/participants/sync`, {
+                method: "POST",
+                headers: {
+                    Authorization: `Bearer ${await context.user.getIdToken()}`,
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(body || {})
+            });
+            let result;
+            try {
+                result = await response.json();
+            } catch {
+                throw new Error("参加者同期APIから有効な応答がありません。");
+            }
+            if (!response.ok) {
+                const error = new Error(result.message || "参加者を同期できませんでした。");
+                if (Array.isArray(result.issues)) error.issues = result.issues;
+                throw error;
+            }
+            return result;
+        }
         if (method === "GET") return handleGet(context.db, sdk, data, url);
         return handleWrite(context.db, sdk, data, url.pathname, method, body || {});
     }

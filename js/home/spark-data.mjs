@@ -33,7 +33,7 @@ export function createQrEntryUrl(origin, token, useEmulators = false) {
 export function cardResponse(id, data, activeSessionName = null) {
     return toIsoValues({
         id,
-        name: data.name,
+        name: data.name || data.creatorName,
         event_date: data.eventDate || null,
         status: data.status,
         active_session_id: data.activeSessionId || null,

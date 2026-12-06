@@ -7,11 +7,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const assignButton = document.getElementById("assign-participants");
     if (!selector || !rows || !status) return;
 
-    if (syncButton) {
-        syncButton.disabled = true;
-        syncButton.title = "EventIT本体の読み取り専用APIまたは既存のFirestore読み取り権限が未確認のため、同期を停止しています。";
-    }
-
     const savedCardId = sessionStorage.getItem("eventit_selected_card_id");
     let requestGeneration = 0;
     let searchTimer;
@@ -66,7 +61,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 const row = document.createElement("tr");
                 const cell = document.createElement("td");
                 cell.colSpan = 6;
-                cell.textContent = "同期済みの参加者がいません。EventIT本体の読み取り専用APIまたは既存のFirestore読み取り許可を確認後に同期できます。";
+                cell.textContent = "参加者がいません。EventITから同期してください。";
                 row.append(cell);
                 rows.append(row);
             }
@@ -76,6 +71,26 @@ document.addEventListener("DOMContentLoaded", () => {
                 showError(error, "参加者を読み込めませんでした。");
             }
         }
+    }
+
+    if (syncButton) {
+        syncButton.addEventListener("click", async () => {
+            syncButton.disabled = true;
+            status.textContent = "EventITから参加者情報を同期しています。";
+            try {
+                const result = await window.eventITAdminApi.send(
+                    "/api/admin/participants/sync",
+                    "POST",
+                    {}
+                );
+                await loadParticipants();
+                status.textContent = `${result.participants_synced}名を同期しました。`;
+            } catch (error) {
+                showError(error, "参加者を同期できませんでした。");
+            } finally {
+                syncButton.disabled = false;
+            }
+        });
     }
 
     assignButton.addEventListener("click", async () => {

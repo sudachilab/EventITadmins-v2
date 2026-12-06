@@ -56,7 +56,7 @@ async function loadFirebase() {
                 firestoreSdk.connectFirestoreEmulator(db, "127.0.0.1", 8080);
             }
             await authSdk.setPersistence(auth, authSdk.browserSessionPersistence);
-            return { app, auth, authSdk, firestoreSdk, db };
+            return { app, auth, authSdk, firestoreSdk, db, useEmulators };
         })();
     }
     return firebasePromise;
