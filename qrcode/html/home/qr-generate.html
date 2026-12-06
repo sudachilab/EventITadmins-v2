@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QRコード発行 | EventITadmins</title>
+    <meta http-equiv="refresh" content="0;url=/html/home/qr-generate.html">
+    <script>window.location.replace("/html/home/qr-generate.html");</script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-slate-100 min-h-screen text-slate-800">
+    <p><a href="/html/home/qr-generate.html">新しいQRコード発行画面へ移動</a></p>
+    <header class="bg-indigo-600 text-white p-4 shadow-md">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <h1 class="text-xl font-bold flex items-center gap-2"><i class="fa-solid fa-qrcode"></i> QRコード発行管理システム</h1>
+            <span class="bg-indigo-700 text-xs px-3 py-1 rounded-full">画面①：QRコード生成画面</span>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto p-6">
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="relative flex-1">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400"></i>
+                    <input type="text" placeholder="参加者名・IDで検索..." class="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                </div>
+                <button class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2 rounded-lg font-medium transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-plus"></i> 一括発行
+                </button>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 text-sm">
+                        <th class="p-4">参加者ID</th>
+                        <th class="p-4">氏名</th>
+                        <th class="p-4">所属 / 役割</th>
+                        <th class="p-4">ステータス</th>
+                        <th class="p-4 text-center">操作</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    <tr class="hover:bg-slate-50">
+                        <td class="p-4 font-mono text-slate-500">USR-001</td>
+                        <td class="p-4 font-bold text-slate-900">山田 太郎</td>
+                        <td class="p-4 text-slate-600">開発チーム / リーダー</td>
+                        <td class="p-4"><span class="bg-amber-100 text-amber-700 text-xs px-2.5 py-1 rounded-full font-medium">未発行</span></td>
+                        <td class="p-4 text-center">
+                            <a href="qrhixyouzi.html" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs px-4 py-2 rounded-lg font-medium transition inline-flex items-center gap-1">
+                                <i class="fa-solid fa-qrcode"></i> QR生成
+                            </a>
+                        </td>
+                    </tr>
+                    <tr class="hover:bg-slate-50">
+                        <td class="p-4 font-mono text-slate-500">USR-002</td>
+                        <td class="p-4 font-bold text-slate-900">佐藤 花子</td>
+                        <td class="p-4 text-slate-600">デザイン部</td>
+                        <td class="p-4"><span class="bg-emerald-100 text-emerald-700 text-xs px-2.5 py-1 rounded-full font-medium">発行済み</span></td>
+                        <td class="p-4 text-center">
+                            <a href="qrhixyouzi.html" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs px-4 py-2 rounded-lg font-medium transition inline-flex items-center gap-1">
+                                <i class="fa-solid fa-rotate-right"></i> 再表示
+                            </a>
+                        </td>
+                    </tr>
+                    <tr class="hover:bg-slate-50">
+                        <td class="p-4 font-mono text-slate-500">USR-003</td>
+                        <td class="p-4 font-bold text-slate-900">鈴木 一郎</td>
+                        <td class="p-4 text-slate-600">企画部</td>
+                        <td class="p-4"><span class="bg-amber-100 text-amber-700 text-xs px-2.5 py-1 rounded-full font-medium">未発行</span></td>
+                        <td class="p-4 text-center">
+                            <a href="qrhixyouzi.html" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs px-4 py-2 rounded-lg font-medium transition inline-flex items-center gap-1">
+                                <i class="fa-solid fa-qrcode"></i> QR生成
+                            </a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</body>
+</html>

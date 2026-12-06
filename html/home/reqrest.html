@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>画面⑤: 点呼結果画面</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-slate-100 min-h-screen flex items-center justify-center p-4 text-slate-800">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full p-6 text-center">
+        <div class="flex justify-between items-center mb-4">
+            <span class="text-xs bg-slate-100 text-slate-600 px-3 py-1 rounded-full">画面⑤：点呼結果画面 (2回目以降)</span>
+            <span class="text-xs text-indigo-600 font-bold"><i class="fa-solid fa-circle"></i> 登録完了</span>
+        </div>
+
+        <div class="w-20 h-20 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl">
+            <i class="fa-solid fa-user-check"></i>
+        </div>
+
+        <h2 class="text-2xl font-bold text-slate-900 mb-1">集合登録完了</h2>
+        <p class="text-xs text-slate-500 mb-6">セッションへの集合・読み取り順を記録しました</p>
+
+        <div class="space-y-3 text-left bg-slate-50 p-4 rounded-xl border border-slate-100 mb-6">
+            <div class="flex justify-between border-b pb-2 border-slate-200">
+                <span class="text-xs text-slate-500">対象セッション</span>
+                <span class="text-sm font-bold text-indigo-600">セッションA</span>
+            </div>
+            <div class="flex justify-between border-b pb-2 border-slate-200">
+                <span class="text-xs text-slate-500">参加者名</span>
+                <span class="text-sm font-bold text-slate-800">山田 太郎</span>
+            </div>
+            <div class="flex justify-between border-b pb-2 border-slate-200">
+                <span class="text-xs text-slate-500">集合順番</span>
+                <span class="text-sm font-bold text-amber-600">第 5 番目</span>
+            </div>
+            <div class="flex justify-between">
+                <span class="text-xs text-slate-500">記録時間</span>
+                <span class="text-sm font-medium text-slate-700">17:35:12</span>
+            </div>
+        </div>
+
+        <div class="flex gap-3">
+            <a href="qryomitori.html" class="flex-1 border border-slate-300 hover:bg-slate-50 text-slate-700 py-3 rounded-xl font-bold transition text-sm flex items-center justify-center gap-1">
+                <i class="fa-solid fa-camera"></i> 続けて読取
+            </a>
+            <a href="sixyugou.html" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-xl font-bold transition text-sm flex items-center justify-center gap-1">
+                <i class="fa-solid fa-users"></i> 集合者一覧
+            </a>
+        </div>
+        <a href="./main.html" class="mt-5 inline-block text-sm text-indigo-600 hover:underline">Adminトップへ戻る</a>
+    </div>
+</body>
+</html>

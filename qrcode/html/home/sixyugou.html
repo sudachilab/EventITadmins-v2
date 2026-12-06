@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>画面⑥: 集合者一覧画面</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-slate-100 min-h-screen text-slate-800">
+    <header class="bg-slate-900 text-white p-4 shadow-md">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <h1 class="text-xl font-bold flex items-center gap-2"><i class="fa-solid fa-users"></i> 集合状況確認画面</h1>
+            <span class="bg-slate-800 text-xs px-3 py-1 rounded-full text-slate-300">画面⑥：集合者一覧画面</span>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto p-6">
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div>
+                <span class="text-xs bg-indigo-100 text-indigo-700 px-2.5 py-1 rounded-md font-bold">セッションA</span>
+                <h2 class="text-xl font-bold text-slate-900 mt-1">現在の集合人数： <span class="text-indigo-600 font-mono">12</span> 名</h2>
+            </div>
+            <div class="flex gap-2">
+                <button class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm px-4 py-2 rounded-lg font-medium transition flex items-center gap-2">
+                    <i class="fa-solid fa-file-csv"></i> CSV出力
+                </button>
+                <a href="qryomitori.html" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm px-4 py-2 rounded-lg font-medium transition flex items-center gap-2">
+                    <i class="fa-solid fa-camera"></i> 読取画面へ
+                </a>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 text-sm">
+                        <th class="p-4 w-20 text-center">順位</th>
+                        <th class="p-4">参加者ID</th>
+                        <th class="p-4">氏名</th>
+                        <th class="p-4">登録日時</th>
+                        <th class="p-4">ステータス</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    <tr class="hover:bg-slate-50">
+                        <td class="p-4 text-center font-bold text-indigo-600 font-mono">1</td>
+                        <td class="p-4 font-mono text-slate-500">USR-003</td>
+                        <td class="p-4 font-bold text-slate-900">鈴木 一郎</td>
+                        <td class="p-4 text-slate-600">2026/11/22 17:30:00</td>
+                        <td class="p-4"><span class="bg-emerald-100 text-emerald-700 text-xs px-2 py-1 rounded">集合済</span></td>
+                    </tr>
+                    <tr class="hover:bg-slate-50">
+                        <td class="p-4 text-center font-bold text-indigo-600 font-mono">2</td>
+                        <td class="p-4 font-mono text-slate-500">USR-005</td>
+                        <td class="p-4 font-bold text-slate-900">田中 健二</td>
+                        <td class="p-4 text-slate-600">2026/11/22 17:31:15</td>
+                        <td class="p-4"><span class="bg-emerald-100 text-emerald-700 text-xs px-2 py-1 rounded">集合済</span></td>
+                    </tr>
+                    <tr class="hover:bg-slate-50 bg-indigo-50/50">
+                        <td class="p-4 text-center font-bold text-indigo-600 font-mono">5</td>
+                        <td class="p-4 font-mono text-slate-500">USR-001</td>
+                        <td class="p-4 font-bold text-slate-900">山田 太郎</td>
+                        <td class="p-4 text-slate-600">2026/11/22 17:35:12</td>
+                        <td class="p-4"><span class="bg-indigo-100 text-indigo-700 text-xs px-2 py-1 rounded font-bold">最新追加</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</body>
+</html>

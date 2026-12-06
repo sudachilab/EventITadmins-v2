@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QRコード読み取り方法 | EventITadmins</title>
+    <meta http-equiv="refresh" content="0;url=/html/home/qryomitori.html">
+    <script>window.location.replace("/html/home/qryomitori.html");</script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-slate-900 min-h-screen text-white flex flex-col justify-between p-4">
+    <p><a href="/html/home/qryomitori.html">新しいQRコード読み取り案内へ移動</a></p>
+    <header class="flex justify-between items-center pt-2">
+        <span class="text-xs bg-slate-800 text-slate-300 px-3 py-1 rounded-full">画面③：QRコード読取画面</span>
+        <a href="sixyugou.html" class="text-xs text-indigo-400 hover:underline flex items-center gap-1">
+            <i class="fa-solid fa-list"></i> 集合者一覧
+        </a>
+    </header>
+
+    <main class="flex flex-col items-center justify-center my-auto">
+        <div class="w-full max-w-xs relative bg-black/40 rounded-2xl p-4 border border-slate-700 text-center">
+            <div class="relative w-64 h-64 mx-auto rounded-xl border-2 border-indigo-400 overflow-hidden flex items-center justify-center bg-slate-950">
+                <div class="absolute inset-0 opacity-30 bg-indigo-500/20 animate-pulse"></div>
+                <div class="border-2 border-dashed border-indigo-300 w-48 h-48 rounded-lg flex items-center justify-center">
+                    <span class="text-xs text-indigo-200">枠内にQRを合わせてください</span>
+                </div>
+            </div>
+
+            <p class="text-xs text-slate-400 mt-4">カメラ起動中...</p>
+        </div>
+
+        <div class="mt-8 space-y-3 w-full max-w-xs">
+            <p class="text-xs text-center text-slate-400 font-bold mb-1">【テスト用：読取シミュレーション】</p>
+            <a href="uketori.html" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white py-3 rounded-xl font-bold transition text-sm flex items-center justify-center gap-2 shadow-lg">
+                <i class="fa-solid fa-1"></i> 1回目：初回受付を実行
+            </a>
+            <a href="reqrest.html" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white py-3 rounded-xl font-bold transition text-sm flex items-center justify-center gap-2 shadow-lg">
+                <i class="fa-solid fa-2"></i> 2回目以降：セッション点呼を実行
+            </a>
+        </div>
+    </main>
+
+    <footer class="text-center pb-2">
+        <a href="qr-generate.html" class="text-xs text-slate-500 hover:text-slate-300">トップ一覧へ戻る</a>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QRコード表示 | EventITadmins</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../css/home/qr-admin.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="qr-display-page">
+    <main class="qr-display-card">
+        <div class="qr-display-top">
+            <span class="qr-display-badge">QRコード表示</span>
+            <a href="./qr-generate.html" class="qr-display-back"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> 一覧へ戻る</a>
+        </div>
+
+        <h1>イベント参加QR</h1>
+        <p class="qr-display-lead">スマートフォン標準カメラで読み取ってください</p>
+
+        <div class="qr-display-image-frame">
+            <img id="issued-qr-image" alt="イベント参加QRコード" width="180" height="180">
+        </div>
+
+        <div class="qr-display-details">
+            <div class="qr-display-detail-row">
+                <span>参加者名</span>
+                <span id="issued-participant-name">—</span>
+            </div>
+            <div class="qr-display-detail-row">
+                <span>イベント / セッション</span>
+                <span id="issued-session-name">—</span>
+            </div>
+            <div class="qr-display-detail-row">
+                <span>有効期限</span>
+                <span id="issued-expiry" class="qr-display-expiry">—</span>
+            </div>
+        </div>
+
+        <div class="qr-display-actions">
+            <button onclick="window.print()" class="qr-display-button qr-display-button-secondary">
+                <i class="fa-solid fa-print" aria-hidden="true"></i> 印刷 / 保存
+            </button>
+            <a href="./qr-generate.html" class="qr-display-button qr-display-button-primary">
+                <i class="fa-solid fa-list" aria-hidden="true"></i> QR一覧
+            </a>
+        </div>
+        <p class="qr-display-note">QRは指定セッションの終了時刻まで有効です。再発行すると以前のQRは無効になります。</p>
+        <a href="./main.html" class="qr-display-home">Adminトップへ戻る</a>
+        <p id="issued-qr-status" class="qr-display-status" role="status"></p>
+    </main>
+    <script src="../../js/home/vendor/qrcode.js"></script>
+    <script>
+        const statusElement = document.getElementById("issued-qr-status");
+        async function renderIssuedQr() {
+            try {
+                const issued = JSON.parse(sessionStorage.getItem("eventit_last_issued_qr") || "null");
+                if (!issued || typeof issued.url !== "string") {
+                    throw new Error("発行情報がありません。QR一覧から発行してください。");
+                }
+                const qrUrl = new URL(issued.url);
+                if (
+                    qrUrl.origin !== window.location.origin
+                    || qrUrl.pathname !== new URL("./qr-entry.html", window.location.href).pathname
+                    || !/^[A-Za-z0-9_-]{40,64}$/.test(new URLSearchParams(qrUrl.hash.slice(1)).get("t") || "")
+                ) {
+                    throw new Error("QRのURL形式が正しくありません。");
+                }
+                document.getElementById("issued-qr-image").src =
+                    await window.EventITQRCode.toDataURL(qrUrl.toString(), { errorCorrectionLevel: "H" });
+                document.getElementById("issued-participant-name").textContent = issued.participant_name || "—";
+                document.getElementById("issued-session-name").textContent =
+                    `${issued.card_name || "—"} / ${issued.session_name || "—"}`;
+                document.getElementById("issued-expiry").textContent =
+                    issued.expires_at ? new Date(issued.expires_at).toLocaleString("ja-JP") : "—";
+            } catch (error) {
+                statusElement.textContent = error.message || "QR情報を表示できません。";
+            }
+        }
+        renderIssuedQr();
+    </script>
+</body>
+</html>

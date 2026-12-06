@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>セッション詳細 | EventITadmins</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../css/home/module/header/header.css">
+    <link rel="stylesheet" href="../../css/home/admin-pages.css">
+</head>
+<body>
+    <div id="header"></div>
+    <main class="admin-page">
+        <div class="admin-container">
+            <nav class="admin-breadcrumb" aria-label="パンくずリスト">
+                <a href="./main.html">Adminトップ</a><span aria-hidden="true">/</span>
+                <a href="./session-list.html">セッション一覧</a><span aria-hidden="true">/</span><span>セッション詳細</span>
+            </nav>
+            <header class="admin-page-header">
+                <div>
+                    <p class="admin-eyebrow">SESSION DETAIL</p>
+                    <h1 id="session-title">セッション詳細</h1>
+                    <p class="admin-lead">セッションの情報と関連する管理画面への導線です。</p>
+                </div>
+                <a class="admin-button" id="edit-session-link" href="./session-list.html">編集画面</a>
+            </header>
+            <p class="admin-notice" id="session-detail-status" role="status">セッション情報を読み込んでいます。</p>
+            <section class="admin-card">
+                <h2>セッション情報</h2>
+                <dl class="admin-definition">
+                    <dt>イベントカード</dt><dd id="session-card-name">—</dd>
+                    <dt>セッション名</dt><dd id="session-name">—</dd>
+                    <dt>開催日時</dt><dd id="session-time">—</dd>
+                    <dt>状態</dt><dd id="session-state">—</dd>
+                    <dt>集合者</dt><dd id="session-attendance-count">—</dd>
+                    <dt>点呼済み</dt><dd id="session-rollcall-count">—</dd>
+                </dl>
+            </section>
+            <section class="admin-card">
+                <h2>関連する画面</h2>
+                <div class="admin-actions">
+                    <a class="admin-button" id="attendance-link" href="./sixyugou.html">集合者一覧</a>
+                    <a class="admin-button admin-button-secondary" id="rollcall-link" href="./rollcall.html">点呼状況</a>
+                    <button class="admin-button admin-button-secondary" id="delete-session" type="button" disabled title="集合・点呼・QR履歴を保護するため、削除は無効です。">削除不可（履歴保護）</button>
+                    <a class="admin-button admin-button-secondary" id="session-list-link" href="./session-list.html">セッション一覧へ戻る</a>
+                </div>
+            </section>
+            <a class="admin-text-link" href="./main.html">Adminトップへ戻る</a>
+        </div>
+    </main>
+    <script src="../../js/home/module/headermodule/headermodule.js"></script>
+    <script src="../../js/home/api-client.js"></script>
+    <script src="../../js/home/session-detail.js"></script>
+    <script src="../../js/home/admin-pages.js"></script>
+</body>
+</html>

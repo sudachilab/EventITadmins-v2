@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>ログイン - Googleアカウント</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <!-- Tailwind Configuration -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef6ff',
+              100: '#d9eaff',
+              500: '#2563eb',
+              600: '#1d4ed8',
+              700: '#1e40af'
+            }
+          },
+          fontFamily: {
+            sans: ['"Noto Sans JP"', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Google Fonts: Noto Sans JP -->
+  <link href="https://fonts.googleapis.com" rel="preconnect"/>
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style data-purpose="custom-background">
+    body {
+      background: radial-gradient(circle at 50% 20%, #eff5ff 0%, #f6f9fe 50%, #f1f4f9 100%);
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-800 font-sans flex flex-col justify-between antialiased selection:bg-blue-100 selection:text-blue-700">
+  <!-- BEGIN: MainContent -->
+  <main class="flex-grow flex flex-col items-center justify-center px-4 py-12 sm:py-16 sm:px-6">
+    <!-- BEGIN: LoginCard -->
+    <div class="w-full max-w-[460px] min-h-[500px] sm:min-h-[540px] bg-white rounded-2xl shadow-[0_16px_48px_rgba(20,50,90,0.09)] border border-slate-100/80 overflow-hidden flex flex-col" data-purpose="auth-card">
+      <!-- Top Accent Bar -->
+      <div class="h-1.5 w-full bg-blue-600"></div>
+
+      <!-- Card Inner Body -->
+      <div class="px-8 pt-10 pb-14 sm:px-12 sm:pt-14 sm:pb-16 flex-grow flex flex-col justify-start space-y-7">
+        
+        <!-- Header Section: Centered Brand Icon & Titles -->
+        <div class="space-y-5 text-center">
+          <!-- Top Centered Stylized Brand Icon -->
+          <div class="flex justify-center">
+            <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center shadow-lg shadow-blue-500/20 text-white">
+              <i class="w-7 h-7 sm:w-8 sm:h-8" data-lucide="layers"></i>
+            </div>
+          </div>
+
+          <!-- Title and Subtitle -->
+          <div class="space-y-2">
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">アカウントにログイン</h1>
+            <p class="text-xs sm:text-sm text-slate-500 leading-relaxed max-w-xs mx-auto">
+              継続するには Google アカウントでログインしてください
+            </p>
+          </div>
+        </div>
+
+        <!-- Action Section: Big Google Button (Positioned Upper Area) -->
+        <div class="space-y-3.5 pt-1" data-purpose="google-login-action">
+          <button class="w-full flex items-center justify-between py-3.5 px-5 border border-slate-200/90 rounded-xl bg-white hover:bg-slate-50/80 active:bg-slate-100 text-sm sm:text-base font-semibold text-slate-700 transition duration-150 active:scale-[0.99] shadow-sm hover:shadow-md group" type="button">
+            <div class="flex items-center gap-3.5">
+              <svg class="w-5 h-5 flex-shrink-0" viewbox="0 0 24 24">
+                <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"></path>
+                <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"></path>
+                <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" fill="#FBBC05"></path>
+                <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" fill="#EA4335"></path>
+              </svg>
+              <span>Google でログイン</span>
+            </div>
+            <i class="w-4 h-4 text-slate-400 group-hover:text-slate-700 transition-colors" data-lucide="arrow-right"></i>
+          </button>
+
+          <p class="text-center text-[11px] text-slate-400 leading-normal">
+            ワンクリックで素早く安全に認証できます
+          </p>
+        </div>
+
+      </div>
+    </div>
+    <!-- END: LoginCard -->
+  </main>
+  <!-- END: MainContent -->
+
+  <!-- BEGIN: MainFooter -->
+  <footer class="w-full border-t border-slate-200/80 bg-white/70 backdrop-blur-sm py-4 px-6 sm:px-10 text-xs text-slate-500" data-purpose="page-footer">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3 text-center md:text-left">
+      <!-- Legal Links -->
+      <nav aria-label="フッターナビゲーション" class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+        <a class="hover:text-slate-800 transition" href="#">利用規約 (Terms)</a>
+        <a class="hover:text-slate-800 transition" href="#">プライバシーポリシー (Privacy)</a>
+        <a class="hover:text-slate-800 transition" href="#">セキュリティ方針 (Security)</a>
+        <a class="hover:text-slate-800 transition" href="#">稼働ステータス</a>
+      </nav>
+      <!-- Compliance and Copyright -->
+      <div class="flex flex-wrap items-center justify-center gap-4 text-slate-500">
+        <span>© 2026 NexusAuth Technologies Inc. All rights reserved.</span>
+      </div>
+    </div>
+  </footer>
+  <!-- END: MainFooter -->
+
+  <!-- Lucide Icons Initializer Script -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>

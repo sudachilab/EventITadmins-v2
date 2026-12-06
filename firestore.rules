@@ -1,0 +1,462 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null
+        && request.auth.token.email is string
+        && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/adminUsers/$(request.auth.uid))
+        && get(/databases/$(database)/documents/adminUsers/$(request.auth.uid)).data.active == true
+        && get(/databases/$(database)/documents/adminUsers/$(request.auth.uid)).data.email == request.auth.token.email;
+    }
+
+    function isOwner() {
+      return isAdmin()
+        && get(/databases/$(database)/documents/adminUsers/$(request.auth.uid)).data.role == 'owner';
+    }
+
+    function validNewAdmin(data) {
+      return data.keys().hasAll([
+          'active', 'email', 'role', 'createdAt', 'updatedAt', 'createdBy'
+        ])
+        && data.keys().hasOnly([
+          'active', 'email', 'role', 'createdAt', 'updatedAt', 'createdBy'
+        ])
+        && data.active == true
+        && data.email is string
+        && data.email.size() >= 6
+        && data.email.size() <= 254
+        && data.email.matches('^[^@ ]+@[^@ ]+\\.[^@ ]+$')
+        && data.role == 'admin'
+        && data.createdAt == request.time
+        && data.updatedAt == request.time
+        && data.createdBy == request.auth.uid;
+    }
+
+    function validSystemSettings(data) {
+      return data.keys().hasAll([
+          'defaultSessionName', 'defaultSessionDurationMinutes', 'updatedAt', 'updatedBy'
+        ])
+        && data.keys().hasOnly([
+          'defaultSessionName', 'defaultSessionDurationMinutes', 'updatedAt', 'updatedBy'
+        ])
+        && data.defaultSessionName is string
+        && data.defaultSessionName.size() > 0
+        && data.defaultSessionName.size() <= 100
+        && data.defaultSessionDurationMinutes is int
+        && data.defaultSessionDurationMinutes >= 15
+        && data.defaultSessionDurationMinutes <= 1440
+        && data.updatedAt == request.time
+        && data.updatedBy == request.auth.uid;
+    }
+
+    function validCard(data) {
+      return data.keys().hasAll([
+          'name', 'eventDate', 'status', 'activeSessionId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'name', 'eventDate', 'status', 'activeSessionId', 'createdAt', 'updatedAt'
+        ])
+        && data.name is string
+        && data.name.size() > 0
+        && data.name.size() <= 255
+        && (data.eventDate == null || data.eventDate is string)
+        && data.status in ['active', 'archived']
+        && (data.activeSessionId == null || data.activeSessionId is string);
+    }
+
+    function validSession(data) {
+      return data.keys().hasAll([
+          'cardId', 'name', 'startsAt', 'endsAt', 'status',
+          'attendanceSequence', 'lastAttendanceSlotId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'cardId', 'name', 'startsAt', 'endsAt', 'status',
+          'attendanceSequence', 'lastAttendanceSlotId', 'createdAt', 'updatedAt'
+        ])
+        && data.cardId is string
+        && data.name is string
+        && data.name.size() > 0
+        && data.name.size() <= 255
+        && (data.startsAt == null || data.startsAt is timestamp)
+        && (data.endsAt == null || data.endsAt is timestamp)
+        && (data.startsAt == null || data.endsAt == null || data.endsAt >= data.startsAt)
+        && data.status in ['scheduled', 'active', 'completed']
+        && data.attendanceSequence == 0
+        && data.lastAttendanceSlotId == null;
+    }
+
+    function validQr(data, qrId) {
+      let card = getAfter(/databases/$(database)/documents/cards/$(data.cardId)).data;
+      let session = getAfter(/databases/$(database)/documents/sessions/$(data.sessionId)).data;
+      let slot = getAfter(/databases/$(database)/documents/cards/$(data.cardId)/participants/$(data.participantId)).data;
+      let participant = get(/databases/$(database)/documents/participants/$(data.participantId)).data;
+      let token = getAfter(/databases/$(database)/documents/qrTokens/$(data.tokenHash)).data;
+      return data.keys().hasAll([
+          'cardId', 'participantId', 'sessionId', 'tokenHash',
+          'expiresAt', 'isActive', 'issuedAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'cardId', 'participantId', 'sessionId', 'tokenHash',
+          'expiresAt', 'isActive', 'issuedAt', 'updatedAt'
+        ])
+        && data.cardId is string
+        && data.participantId is string
+        && data.sessionId is string
+        && data.tokenHash is string
+        && data.expiresAt is timestamp
+        && data.expiresAt > request.time
+        && data.isActive == true
+        && data.issuedAt == request.time
+        && data.updatedAt == request.time
+        && card.status == 'active'
+        && card.activeSessionId == data.sessionId
+        && session.cardId == data.cardId
+        && session.status != 'completed'
+        && session.endsAt == data.expiresAt
+        && session.endsAt > request.time
+        && slot.participantId == data.participantId
+        && participant.name is string
+        && token.qrId == qrId
+        && token.cardId == data.cardId
+        && token.participantId == data.participantId
+        && token.sessionId == data.sessionId
+        && token.expiresAt == data.expiresAt
+        && token.isActive == true;
+    }
+
+    function activeQr(qrId, cardId, sessionId, participantId) {
+      let qr = getAfter(/databases/$(database)/documents/qrs/$(qrId)).data;
+      let token = getAfter(/databases/$(database)/documents/qrTokens/$(qr.tokenHash)).data;
+      let card = getAfter(/databases/$(database)/documents/cards/$(cardId)).data;
+      let session = getAfter(/databases/$(database)/documents/sessions/$(sessionId)).data;
+      return qr.isActive == true
+        && qr.cardId == cardId
+        && qr.sessionId == sessionId
+        && qr.participantId == participantId
+        && qr.expiresAt is timestamp
+        && qr.expiresAt > request.time
+        && token.qrId == qrId
+        && token.isActive == true
+        && token.cardId == cardId
+        && token.sessionId == sessionId
+        && token.participantId == participantId
+        && token.expiresAt == qr.expiresAt
+        && card.status == 'active'
+        && card.activeSessionId == sessionId
+        && session.cardId == cardId
+        && session.status != 'completed'
+        && session.endsAt == qr.expiresAt
+        && session.endsAt > request.time;
+    }
+
+    match /adminUsers/{uid} {
+      allow get: if (signedIn() && request.auth.uid == uid) || isOwner();
+      allow list: if isOwner();
+      allow create: if isOwner() && validNewAdmin(request.resource.data);
+      allow update: if isOwner()
+        && request.auth.uid != uid
+        && (!resource.data.keys().hasAny(['role']) || resource.data.role == 'admin')
+        && request.resource.data.keys().hasAll(['active', 'email', 'role', 'updatedAt'])
+        && request.resource.data.keys().hasOnly([
+          'active', 'email', 'role', 'updatedAt', 'createdAt', 'createdBy'
+        ])
+        && request.resource.data.active is bool
+        && request.resource.data.email == resource.data.email
+        && request.resource.data.role == 'admin'
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'active', 'role', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    match /settings/{settingsId} {
+      allow get: if isAdmin() && settingsId == 'general';
+      allow list: if false;
+      allow create, update: if isAdmin()
+        && settingsId == 'general'
+        && validSystemSettings(request.resource.data);
+      allow delete: if false;
+    }
+
+    match /cards/{cardId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin()
+        && validCard(request.resource.data)
+        && request.resource.data.activeSessionId == null
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if isAdmin()
+        && validCard(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'name', 'eventDate', 'status', 'activeSessionId', 'updatedAt'
+        ])
+        && (
+          request.resource.data.activeSessionId == resource.data.activeSessionId
+          || request.resource.data.activeSessionId == null
+          || (
+            exists(/databases/$(database)/documents/sessions/$(request.resource.data.activeSessionId))
+            && get(/databases/$(database)/documents/sessions/$(request.resource.data.activeSessionId)).data.cardId == cardId
+            && get(/databases/$(database)/documents/sessions/$(request.resource.data.activeSessionId)).data.status != 'completed'
+          )
+        );
+      allow delete: if false;
+
+      match /participants/{participantId} {
+        allow read: if isAdmin();
+        allow create: if isAdmin()
+          && exists(/databases/$(database)/documents/participants/$(participantId))
+          && request.resource.data.keys().hasAll([
+            'participantId', 'checkedInAt', 'createdAt', 'updatedAt'
+          ])
+          && request.resource.data.keys().hasOnly([
+            'participantId', 'checkedInAt', 'createdAt', 'updatedAt'
+          ])
+          && request.resource.data.participantId == participantId
+          && request.resource.data.checkedInAt == null
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.updatedAt == request.time;
+        allow update: if isAdmin()
+          && resource.data.checkedInAt == null
+          && request.resource.data.checkedInAt == request.time
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.participantId == participantId
+          && request.resource.data.createdAt == resource.data.createdAt
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'checkedInAt', 'receptionQrId', 'updatedAt'
+          ])
+          && request.resource.data.receptionQrId is string
+          && activeQr(
+            request.resource.data.receptionQrId,
+            cardId,
+            get(/databases/$(database)/documents/qrs/$(request.resource.data.receptionQrId)).data.sessionId,
+            participantId
+          );
+        allow delete: if false;
+      }
+    }
+
+    match /sessions/{sessionId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin()
+        && validSession(request.resource.data)
+        && exists(/databases/$(database)/documents/cards/$(request.resource.data.cardId))
+        && get(/databases/$(database)/documents/cards/$(request.resource.data.cardId)).data.status != 'archived'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if isAdmin()
+        && request.resource.data.keys().hasAll([
+          'cardId', 'name', 'startsAt', 'endsAt', 'status',
+          'attendanceSequence', 'lastAttendanceSlotId', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'cardId', 'name', 'startsAt', 'endsAt', 'status',
+          'attendanceSequence', 'lastAttendanceSlotId', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.cardId == resource.data.cardId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 255
+        && (request.resource.data.startsAt == null || request.resource.data.startsAt is timestamp)
+        && (request.resource.data.endsAt == null || request.resource.data.endsAt is timestamp)
+        && (
+          request.resource.data.startsAt == null
+          || request.resource.data.endsAt == null
+          || request.resource.data.endsAt >= request.resource.data.startsAt
+        )
+        && request.resource.data.status in ['scheduled', 'active', 'completed']
+        && request.resource.data.updatedAt == request.time
+        && (
+          (
+            request.resource.data.attendanceSequence == resource.data.attendanceSequence
+            && request.resource.data.lastAttendanceSlotId == resource.data.lastAttendanceSlotId
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'name', 'startsAt', 'endsAt', 'status', 'updatedAt'
+            ])
+          )
+          || (
+            request.resource.data.attendanceSequence == resource.data.attendanceSequence + 1
+            && request.resource.data.lastAttendanceSlotId is string
+            && request.resource.data.lastAttendanceSlotId != resource.data.lastAttendanceSlotId
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'attendanceSequence', 'lastAttendanceSlotId', 'updatedAt'
+            ])
+            && existsAfter(/databases/$(database)/documents/sessions/$(sessionId)/attendanceSlots/$(request.resource.data.lastAttendanceSlotId))
+            && getAfter(/databases/$(database)/documents/sessions/$(sessionId)/attendanceSlots/$(request.resource.data.lastAttendanceSlotId)).data.attendanceOrder == request.resource.data.attendanceSequence
+            && existsAfter(/databases/$(database)/documents/sessions/$(sessionId)/attendances/$(getAfter(/databases/$(database)/documents/sessions/$(sessionId)/attendanceSlots/$(request.resource.data.lastAttendanceSlotId)).data.participantId))
+          )
+        );
+      allow delete: if false;
+
+      match /attendances/{participantId} {
+        allow read: if isAdmin();
+        allow create: if isAdmin()
+          && request.resource.data.keys().hasAll([
+            'cardId', 'participantId', 'sessionId', 'attendanceOrder',
+            'registeredAt', 'requestId', 'qrId', 'slotId'
+          ])
+          && request.resource.data.keys().hasOnly([
+            'cardId', 'participantId', 'sessionId', 'attendanceOrder',
+            'registeredAt', 'requestId', 'qrId', 'slotId'
+          ])
+          && request.resource.data.cardId == get(/databases/$(database)/documents/sessions/$(sessionId)).data.cardId
+          && request.resource.data.participantId == participantId
+          && request.resource.data.sessionId == sessionId
+          && request.resource.data.attendanceOrder == getAfter(/databases/$(database)/documents/sessions/$(sessionId)).data.attendanceSequence
+          && request.resource.data.registeredAt == request.time
+          && request.resource.data.requestId is string
+          && request.resource.data.qrId is string
+          && request.resource.data.slotId == getAfter(/databases/$(database)/documents/sessions/$(sessionId)).data.lastAttendanceSlotId
+          && get(/databases/$(database)/documents/cards/$(request.resource.data.cardId)/participants/$(participantId)).data.checkedInAt is timestamp
+          && activeQr(request.resource.data.qrId, request.resource.data.cardId, sessionId, participantId)
+          && existsAfter(/databases/$(database)/documents/sessions/$(sessionId)/attendanceSlots/$(request.resource.data.slotId))
+          && getAfter(/databases/$(database)/documents/sessions/$(sessionId)/attendanceSlots/$(request.resource.data.slotId)).data.participantId == participantId
+          && getAfter(/databases/$(database)/documents/sessions/$(sessionId)/attendanceSlots/$(request.resource.data.slotId)).data.attendanceOrder == request.resource.data.attendanceOrder;
+        allow update, delete: if false;
+      }
+
+      match /rollcalls/{participantId} {
+        allow read: if isAdmin();
+        allow create: if isAdmin()
+          && request.resource.data.keys().hasAll([
+            'cardId', 'participantId', 'sessionId', 'checkedAt', 'requestId', 'qrId'
+          ])
+          && request.resource.data.keys().hasOnly([
+            'cardId', 'participantId', 'sessionId', 'checkedAt', 'requestId', 'qrId'
+          ])
+          && request.resource.data.cardId == get(/databases/$(database)/documents/sessions/$(sessionId)).data.cardId
+          && request.resource.data.participantId == participantId
+          && request.resource.data.sessionId == sessionId
+          && request.resource.data.checkedAt == request.time
+          && request.resource.data.requestId is string
+          && request.resource.data.qrId is string
+          && exists(/databases/$(database)/documents/sessions/$(sessionId)/attendances/$(participantId))
+          && get(/databases/$(database)/documents/cards/$(request.resource.data.cardId)/participants/$(participantId)).data.checkedInAt is timestamp
+          && activeQr(request.resource.data.qrId, request.resource.data.cardId, sessionId, participantId);
+        allow update, delete: if false;
+      }
+
+      match /attendanceSlots/{slotId} {
+        allow read: if isAdmin();
+        allow create: if isAdmin()
+          && request.resource.data.keys().hasAll([
+            'participantId', 'attendanceOrder', 'qrId', 'registeredAt', 'requestId'
+          ])
+          && request.resource.data.keys().hasOnly([
+            'participantId', 'attendanceOrder', 'qrId', 'registeredAt', 'requestId'
+          ])
+          && request.resource.data.participantId is string
+          && request.resource.data.attendanceOrder is int
+          && request.resource.data.registeredAt == request.time
+          && request.resource.data.requestId is string
+          && request.resource.data.qrId is string
+          && request.resource.data.attendanceOrder == getAfter(/databases/$(database)/documents/sessions/$(sessionId)).data.attendanceSequence
+          && getAfter(/databases/$(database)/documents/sessions/$(sessionId)).data.lastAttendanceSlotId == slotId
+          && existsAfter(/databases/$(database)/documents/sessions/$(sessionId)/attendances/$(request.resource.data.participantId))
+          && getAfter(/databases/$(database)/documents/sessions/$(sessionId)/attendances/$(request.resource.data.participantId)).data.slotId == slotId
+          && activeQr(
+            request.resource.data.qrId,
+            get(/databases/$(database)/documents/sessions/$(sessionId)).data.cardId,
+            sessionId,
+            request.resource.data.participantId
+          );
+        allow update, delete: if false;
+      }
+    }
+
+    match /participants/{participantId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /qrs/{qrId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() && validQr(request.resource.data, qrId);
+      allow update: if isAdmin()
+        && (
+          (
+            resource.data.isActive == true
+            && request.resource.data.isActive == false
+            && request.resource.data.updatedAt == request.time
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isActive', 'updatedAt'])
+            && existsAfter(/databases/$(database)/documents/qrTokens/$(resource.data.tokenHash))
+            && getAfter(/databases/$(database)/documents/qrTokens/$(resource.data.tokenHash)).data.qrId == qrId
+            && getAfter(/databases/$(database)/documents/qrTokens/$(resource.data.tokenHash)).data.isActive == false
+          )
+          || (
+            validQr(request.resource.data, qrId)
+            && resource.data.cardId == request.resource.data.cardId
+            && resource.data.participantId == request.resource.data.participantId
+            && resource.data.sessionId == request.resource.data.sessionId
+            && request.resource.data.tokenHash != resource.data.tokenHash
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'tokenHash', 'expiresAt', 'isActive', 'issuedAt', 'updatedAt'
+            ])
+            && existsAfter(/databases/$(database)/documents/qrTokens/$(resource.data.tokenHash))
+            && getAfter(/databases/$(database)/documents/qrTokens/$(resource.data.tokenHash)).data.isActive == false
+          )
+        );
+      allow delete: if false;
+    }
+
+    match /qrTokens/{tokenHash} {
+      allow read: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasAll([
+          'qrId', 'cardId', 'participantId', 'sessionId', 'expiresAt', 'isActive', 'createdAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'qrId', 'cardId', 'participantId', 'sessionId', 'expiresAt', 'isActive', 'createdAt'
+        ])
+        && request.resource.data.qrId is string
+        && request.resource.data.cardId is string
+        && request.resource.data.participantId is string
+        && request.resource.data.sessionId is string
+        && request.resource.data.expiresAt is timestamp
+        && request.resource.data.expiresAt > request.time
+        && request.resource.data.isActive == true
+        && request.resource.data.createdAt == request.time
+        && existsAfter(/databases/$(database)/documents/qrs/$(request.resource.data.qrId))
+        && getAfter(/databases/$(database)/documents/qrs/$(request.resource.data.qrId)).data.tokenHash == tokenHash
+        && getAfter(/databases/$(database)/documents/qrs/$(request.resource.data.qrId)).data.isActive == true
+        && getAfter(/databases/$(database)/documents/qrs/$(request.resource.data.qrId)).data.cardId == request.resource.data.cardId
+        && getAfter(/databases/$(database)/documents/qrs/$(request.resource.data.qrId)).data.participantId == request.resource.data.participantId
+        && getAfter(/databases/$(database)/documents/qrs/$(request.resource.data.qrId)).data.sessionId == request.resource.data.sessionId
+        && getAfter(/databases/$(database)/documents/qrs/$(request.resource.data.qrId)).data.expiresAt == request.resource.data.expiresAt;
+      allow update: if isAdmin()
+        && resource.data.isActive == true
+        && request.resource.data.isActive == false
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isActive', 'updatedAt'])
+        && resource.data.qrId is string
+        && existsAfter(/databases/$(database)/documents/qrs/$(resource.data.qrId))
+        && getAfter(/databases/$(database)/documents/qrs/$(resource.data.qrId)).data.isActive in [false, true]
+        && (
+          (
+            getAfter(/databases/$(database)/documents/qrs/$(resource.data.qrId)).data.isActive == false
+            && getAfter(/databases/$(database)/documents/qrs/$(resource.data.qrId)).data.tokenHash == tokenHash
+          )
+          || (
+            getAfter(/databases/$(database)/documents/qrs/$(resource.data.qrId)).data.isActive == true
+            && getAfter(/databases/$(database)/documents/qrs/$(resource.data.qrId)).data.tokenHash != tokenHash
+            && getAfter(/databases/$(database)/documents/qrs/$(resource.data.qrId)).data.cardId == resource.data.cardId
+            && getAfter(/databases/$(database)/documents/qrs/$(resource.data.qrId)).data.participantId == resource.data.participantId
+            && getAfter(/databases/$(database)/documents/qrs/$(resource.data.qrId)).data.sessionId == resource.data.sessionId
+          )
+        );
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

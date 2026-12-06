@@ -1,0 +1,15 @@
+CREATE DATABASE IF NOT EXISTS eventit_admins
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
+USE eventit_admins;
+
+CREATE TABLE IF NOT EXISTS google_accounts (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    google_sub VARCHAR(255) NOT NULL UNIQUE,
+    email VARCHAR(255),
+    name VARCHAR(255),
+    picture TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;

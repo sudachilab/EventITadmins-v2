@@ -1,0 +1,819 @@
+
+/* ==========================================
+   01. 共通設定
+========================================== */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Noto Sans JP", "Yu Gothic", "Meiryo", sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.7;
+    background: #f8fafc;
+    color: #1e293b;
+}
+
+button {
+    font: inherit;
+}
+
+button,
+a {
+    -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 3px;
+}
+
+/* ==========================================
+   02. ヘッダー全体
+========================================== */
+
+.site-header {
+    position: relative;
+    z-index: 100;
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+/* ==========================================
+   03. 上段：ブランド・ユーザー
+========================================== */
+
+.header-top {
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+
+    max-width: 1200px;
+    min-height: 72px;
+    margin: 0 auto;
+    padding: 12px 24px;
+}
+
+/* ブランド */
+
+.header-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+
+    color: inherit;
+    text-decoration: none;
+}
+
+.brand-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+
+    background: #e6f0ff;
+    color: #2563eb;
+    font-size: 28px;
+
+    transition:
+        background-color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.header-brand:hover .brand-icon {
+    background: #dbeafe;
+    transform: translateY(-2px);
+}
+
+.brand-icon svg {
+    width: 24px;
+    height: 24px;
+}
+
+.brand-text {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.brand-title {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.brand-subtitle {
+    font-size: 11px;
+    color: #64748b;
+}
+
+/* ==========================================
+   04. PC用ユーザー表示
+========================================== */
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+}
+
+.header-actions .header-nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+}
+
+.header-logout {
+    padding: 8px 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #fff;
+    color: #475569;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.header-logout:hover {
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.header-logout:disabled {
+    cursor: wait;
+    opacity: 0.6;
+}
+
+.header-user {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
+
+    padding: 9px 14px;
+    border-radius: 8px;
+
+    background: #f1f5f9;
+    color: #334155;
+}
+
+.user-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+}
+
+.user-icon svg {
+    width: 18px;
+    height: 18px;
+}
+
+.user-name {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+/* ユーザーボタン */
+
+.user-area {
+    position: relative;
+}
+
+.user-button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 9px 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+
+    background: #ffffff;
+    color: #334155;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
+}
+
+.user-button:hover {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+}
+
+.user-button svg {
+    width: 18px;
+    height: 18px;
+}
+
+.user-button svg:last-child {
+    width: 15px;
+    height: 15px;
+    transition: transform 0.25s ease;
+}
+
+.user-button[aria-expanded="true"] svg:last-child {
+    transform: rotate(180deg);
+}
+
+/* ==========================================
+   05. PC用ユーザードロップダウン
+========================================== */
+
+.user-dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 110;
+
+    min-width: 170px;
+    padding: 6px;
+
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+
+    box-shadow:
+        0 8px 24px rgba(15, 23, 42, 0.08);
+
+    transform-origin: top right;
+    will-change: opacity, transform;
+}
+
+.user-dropdown[hidden] {
+    display: none !important;
+}
+
+.user-dropdown button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    width: 100%;
+    padding: 10px;
+
+    border: none;
+    border-radius: 6px;
+
+    background: transparent;
+    color: #334155;
+
+    text-align: left;
+    cursor: pointer;
+
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
+}
+
+.user-dropdown button:hover {
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.user-dropdown svg {
+    width: 17px;
+    height: 17px;
+}
+
+/* ==========================================
+   06. PC用ナビゲーション
+========================================== */
+
+.header-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    white-space: nowrap;
+}
+
+.header-nav a {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 14px 18px;
+
+    color: #475569;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+
+    transition:
+        color 0.2s ease,
+        background-color 0.2s ease;
+}
+
+.header-nav a svg {
+    width: 17px;
+    height: 17px;
+
+    transition: transform 0.2s ease;
+}
+
+.header-nav a:hover {
+    color: #2563eb;
+    background: #f8fafc;
+}
+
+.header-nav a:hover svg {
+    transform: translateY(-1px);
+}
+
+/* 選択中のナビゲーション */
+
+.header-nav a.active,
+.header-nav a[aria-current="page"] {
+    color: #2563eb;
+    font-weight: 600;
+}
+
+.header-nav a.active::after,
+.header-nav a[aria-current="page"]::after {
+    content: "";
+
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+
+    height: 3px;
+    background: #2563eb;
+    border-radius: 3px 3px 0 0;
+}
+
+/* ==========================================
+   07. スマホ用メニューボタン
+========================================== */
+
+.menu-toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+
+    width: 40px;
+    height: 40px;
+
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+
+    background: #ffffff;
+    color: #1e293b;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.menu-toggle:hover {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+    color: #2563eb;
+}
+
+.menu-toggle svg {
+    width: 22px;
+    height: 22px;
+}
+
+.menu-toggle[aria-expanded="true"] {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+    color: #2563eb;
+}
+
+.menu-toggle-icon {
+    display: block;
+    transition: transform 0.2s ease;
+}
+
+.menu-toggle[aria-expanded="true"] .menu-toggle-icon {
+    transform: rotate(90deg);
+}
+
+/* ==========================================
+   08. スマホ用メニュー
+   JavaScriptが .is-open クラスで開閉状態を切り替える
+========================================== */
+
+/* PCでは常に非表示 */
+
+.mobile-menu,
+.mobile-menu:not([hidden]) {
+    display: none;
+}
+
+.mobile-menu[hidden] {
+    display: none !important;
+}
+
+.mobile-menu {
+    width: 100%;
+    overflow: hidden;
+    transform-origin: top center;
+    will-change: grid-template-rows, opacity;
+}
+
+/* メニュー内部 */
+
+.mobile-menu-inner {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    min-height: 0;
+    overflow: hidden;
+    padding: 16px 24px;
+}
+
+/* ユーザー名 */
+
+.mobile-user-name {
+    margin: 12px 0 0;
+    padding: 14px 12px;
+
+    border-top: 1px solid #e2e8f0;
+
+    font-size: 14px;
+    font-weight: 600;
+    color: #334155;
+}
+
+/* ==========================================
+   09. スマホ用ナビゲーション
+========================================== */
+
+.mobile-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.mobile-nav a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 12px;
+    border-radius: 6px;
+
+    color: #475569;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
+}
+
+.mobile-nav a svg {
+    width: 18px;
+    height: 18px;
+}
+
+.mobile-nav a:hover {
+    color: #2563eb;
+    background: #f8fafc;
+}
+
+/* 選択中のメニュー */
+
+.mobile-nav a.active,
+.mobile-nav a[aria-current="page"] {
+    color: #2563eb;
+    background: #eff6ff;
+    font-weight: 600;
+}
+
+/* ==========================================
+   10. スマホ用ログアウト
+========================================== */
+
+.mobile-logout {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    width: 100%;
+    margin-top: 8px;
+    padding: 12px;
+
+    border: none;
+    border-radius: 6px;
+
+    background: transparent;
+    color: #475569;
+
+    text-align: left;
+    cursor: pointer;
+
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
+}
+
+.mobile-logout:hover {
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.mobile-logout svg {
+    width: 18px;
+    height: 18px;
+}
+
+/* ==========================================
+   11. メインコンテンツ
+========================================== */
+
+.main-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 32px 24px;
+}
+
+.main-content h1 {
+    margin-top: 0;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+/* ==========================================
+   12. レスポンシブ：768px以下
+========================================== */
+
+@media (max-width: 850px) {
+
+    /* 上段ヘッダー */
+
+    .header-inner {
+        min-height: 68px;
+        padding: 10px 16px;
+        gap: 12px;
+    }
+
+    /* PC用要素を非表示 */
+
+    .header-actions,
+    .header-user,
+    .user-area,
+    .header-nav {
+        display: none;
+    }
+
+    /* スマホ用ボタン */
+
+    .menu-toggle {
+        display: flex;
+    }
+
+    /* スマホ用メニュー */
+
+    .mobile-menu:not([hidden]) {
+        display: grid;
+        grid-template-rows: 0fr;
+        opacity: 0;
+        border-top: 1px solid #e2e8f0;
+        transition:
+            grid-template-rows 0.25s ease,
+            opacity 0.2s ease;
+    }
+
+    .mobile-menu.is-open {
+        grid-template-rows: 1fr;
+        opacity: 1;
+    }
+
+    .mobile-menu-inner {
+        padding: 16px;
+    }
+
+    /* ブランド */
+
+    .brand-icon {
+        width: 40px;
+        height: 40px;
+    }
+
+    .brand-title {
+        font-size: 16px;
+    }
+
+    .brand-subtitle {
+        font-size: 10px;
+    }
+}
+
+/* ==========================================
+   13. レスポンシブ：600px以下
+========================================== */
+
+@media (max-width: 600px) {
+
+    .brand-icon {
+        width: 38px;
+        height: 38px;
+    }
+
+    .brand-title {
+        font-size: 15px;
+    }
+
+    .brand-subtitle {
+        font-size: 10px;
+    }
+
+    .main-content {
+        padding: 24px 16px;
+    }
+
+    .main-content h1 {
+        font-size: 21px;
+    }
+}
+
+/* ==========================================
+   14. アニメーション軽減設定
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .header-nav a,
+    .header-nav a svg,
+    .brand-icon,
+    .user-button,
+    .user-button svg,
+    .user-dropdown button,
+    .menu-toggle,
+    .menu-toggle-icon,
+    .mobile-nav a,
+    .mobile-logout,
+    .mobile-menu:not([hidden]) {
+        transition: none;
+    }
+
+    .mobile-menu,
+    .user-dropdown {
+        will-change: auto;
+    }
+}
+
+
+/* ==========================================
+   15. 共通ヘッダー デザイン調整
+========================================== */
+
+:root {
+    --header-primary: #174e79;
+    --header-primary-hover: #103b5d;
+    --header-text: #14283f;
+    --header-muted: #64748b;
+    --header-border: #e1e7ee;
+    --header-hover: #edf4fa;
+}
+
+/* ヘッダー全体 */
+.site-header {
+    background: #ffffff;
+    border-bottom: 1px solid var(--header-border);
+    box-shadow: 0 2px 8px rgba(20, 40, 63, 0.04);
+}
+
+/* ブランド */
+.header-brand {
+    color: var(--header-text);
+}
+
+.brand-icon {
+    background: var(--header-primary);
+    color: #ffffff;
+    border-radius: 10px;
+    font-size: 24px;
+}
+
+.header-brand:hover .brand-icon {
+    background: var(--header-primary-hover);
+    transform: none;
+}
+
+.brand-title {
+    color: var(--header-text);
+    font-weight: 700;
+}
+
+.brand-subtitle {
+    color: var(--header-muted);
+}
+
+/* PCナビゲーション */
+.header-nav a {
+    color: #52657a;
+    border-radius: 6px;
+}
+
+.header-nav a:hover {
+    color: var(--header-primary);
+    background: var(--header-hover);
+}
+
+.header-nav a.active,
+.header-nav a[aria-current="page"] {
+    color: var(--header-primary);
+}
+
+.header-nav a.active::after,
+.header-nav a[aria-current="page"]::after {
+    background: var(--header-primary);
+}
+
+/* ユーザー表示 */
+.header-user {
+    background: #edf4fa;
+    color: var(--header-text);
+    border: 1px solid var(--header-border);
+    border-radius: 8px;
+}
+
+.user-icon {
+    color: var(--header-primary);
+}
+
+.user-name {
+    font-weight: 600;
+}
+
+/* スマホ用メニューボタン */
+.menu-toggle {
+    color: var(--header-primary);
+    border-color: var(--header-border);
+}
+
+.menu-toggle:hover,
+.menu-toggle[aria-expanded="true"] {
+    color: var(--header-primary);
+    background: var(--header-hover);
+    border-color: #b9cfdf;
+}
+
+/* スマホメニュー */
+.mobile-nav a:hover,
+.mobile-nav a.active,
+.mobile-nav a[aria-current="page"] {
+    color: var(--header-primary);
+    background: var(--header-hover);
+}
+
+.mobile-logout:hover {
+    color: var(--header-primary);
+    background: var(--header-hover);
+}
+
+/* PCは横並び、スマホのみハンバーガー */
+@media (min-width: 851px) {
+    .menu-toggle,
+    .mobile-menu {
+        display: none !important;
+    }
+}
+
+@media (max-width: 850px) {
+    .menu-toggle {
+        display: flex;
+    }
+
+    .header-actions {
+        display: none;
+    }
+}

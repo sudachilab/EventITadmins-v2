@@ -1,0 +1,60 @@
+<header class="site-header">
+    <div class="header-inner">
+        <a href="./main.html" class="header-brand">
+            <span class="brand-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m12 2 9 5-9 5-9-5 9-5Z"/>
+                    <path d="m3 12 9 5 9-5"/>
+                    <path d="m3 17 9 5 9-5"/>
+                </svg>
+            </span>
+            <span class="brand-text">
+                <span class="brand-title">すだちラボ</span>
+                <span class="brand-subtitle">QRコード生成・管理</span>
+            </span>
+        </a>
+
+        <div class="header-actions">
+            <nav class="header-nav" aria-label="メインナビゲーション">
+                <a href="./main.html">ホーム</a>
+                <a href="./card-list.html">カード管理</a>
+                <a href="./participant-list.html">参加者</a>
+                <a href="./session-list.html">セッション</a>
+                <a href="./qr-generate.html">QRコード発行</a>
+                <a href="./sixyugou.html">集合者一覧</a>
+                <a href="./rollcall.html">点呼状況</a>
+                <a href="./management.html">管理</a>
+            </nav>
+            <button type="button" class="header-logout">ログアウト</button>
+        </div>
+
+        <button
+            class="menu-toggle"
+            type="button"
+            aria-label="メニューを開く"
+            aria-expanded="false"
+            aria-controls="mobile-menu"
+        >
+            <span class="menu-toggle-icon" aria-hidden="true">☰</span>
+        </button>
+    </div>
+
+    <div id="mobile-menu" class="mobile-menu" hidden>
+        <div class="mobile-menu-inner">
+            <nav class="mobile-nav" aria-label="スマホ用ナビゲーション">
+                <a href="./main.html">ホーム</a>
+                <a href="./card-list.html">カード管理</a>
+                <a href="./participant-list.html">参加者</a>
+                <a href="./session-list.html">セッション</a>
+                <a href="./qr-generate.html">QRコード発行</a>
+                <a href="./sixyugou.html">集合者一覧</a>
+                <a href="./rollcall.html">点呼状況</a>
+                <a href="./management.html">管理</a>
+            </nav>
+            <div class="mobile-user-name">管理者</div>
+            <button type="button" class="mobile-logout" id="mobile-logout-button">
+                ログアウト
+            </button>
+        </div>
+    </div>
+</header>

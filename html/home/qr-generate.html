@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QRコード発行 | EventITadmins</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../css/home/qr-admin.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="qr-admin-page">
+    <header class="qr-admin-header">
+        <div class="qr-admin-header-inner">
+            <h1 class="qr-admin-title"><i class="fa-solid fa-qrcode" aria-hidden="true"></i> QRコード発行管理システム</h1>
+            <div class="qr-admin-header-actions">
+                <a href="./main.html" class="qr-admin-home">Adminトップへ戻る</a>
+                <span class="qr-admin-badge">QRコード発行</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="qr-admin-main">
+        <div class="qr-filter-panel">
+            <div class="qr-filter-row">
+                <div class="qr-search-wrap">
+                    <i class="fa-solid fa-magnifying-glass qr-search-icon" aria-hidden="true"></i>
+                    <input id="participant-search" type="search" placeholder="参加者名で検索..." class="qr-search">
+                </div>
+                <label class="qr-selector-label">イベントカード
+                    <select id="qr-card-selector" class="qr-selector"></select>
+                </label>
+                <label class="qr-selector-label">有効セッション
+                    <select id="qr-session-selector" class="qr-selector"></select>
+                </label>
+            </div>
+        </div>
+
+        <p id="qr-list-status" class="qr-list-status" role="status">参加者を読み込んでいます。</p>
+        <p class="qr-list-status">QR画像はこのブラウザー内で生成され、トークンを外部QRサービスへ送信しません。</p>
+        <div class="qr-table-wrap">
+            <table class="qr-table">
+                <thead>
+                    <tr class="qr-table-head">
+                        <th>氏名</th>
+                        <th>Xユーザー名</th>
+                        <th>ステータス</th>
+                        <th class="qr-actions-heading">操作</th>
+                    </tr>
+                </thead>
+                <tbody id="qr-participant-rows"></tbody>
+            </table>
+        </div>
+    </main>
+    <script src="../../js/home/api-client.js"></script>
+    <script src="../../js/home/qr-generate.js"></script>
+</body>
+</html>

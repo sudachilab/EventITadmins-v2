@@ -1,0 +1,29 @@
+# 環境変数・認証情報
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+serviceAccountKey.json
+
+# Node.js
+node_modules/
+dist/
+build/
+pages-public/
+
+# Java
+target/
+*.class
+
+# エディタ・OS
+.vscode/
+.DS_Store
+Thumbs.db
+
+# ログ
+*.log
+
+.env
+*.sql.bak
+# Firebase / Google Cloud credentials

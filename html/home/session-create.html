@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>セッション新規作成 | EventITadmins</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../css/home/module/header/header.css">
+    <link rel="stylesheet" href="../../css/home/admin-pages.css">
+</head>
+<body>
+    <div id="header"></div>
+    <main class="admin-page">
+        <div class="admin-container">
+            <nav class="admin-breadcrumb" aria-label="パンくずリスト">
+                <a href="./main.html">Adminトップ</a><span aria-hidden="true">/</span>
+                <a href="./session-list.html">セッション一覧</a><span aria-hidden="true">/</span><span data-session-mode-label>新規作成</span>
+            </nav>
+            <header class="admin-page-header">
+                <div>
+                    <p class="admin-eyebrow">SESSION</p>
+                    <h1 data-session-heading>セッション新規作成</h1>
+                    <p class="admin-lead">イベントカードに紐付くセッション情報を入力します。</p>
+                </div>
+            </header>
+            <p class="admin-notice" id="session-form-status" role="status">カード情報を読み込んでいます。</p>
+            <section class="admin-card">
+                <form data-session-form>
+                    <div class="admin-form-grid">
+                        <label class="admin-field admin-field-full">
+                            イベントカード
+                            <input name="eventName" readonly>
+                        </label>
+                        <label class="admin-field admin-field-full">
+                            セッション名
+                            <input name="sessionName" required maxlength="100" placeholder="例：セッションA">
+                        </label>
+                        <label class="admin-field">
+                            開始日時
+                            <input type="datetime-local" name="startAt" required>
+                        </label>
+                        <label class="admin-field">
+                            終了日時
+                            <input type="datetime-local" name="endAt" required>
+                        </label>
+                        <label class="admin-field">
+                            状態
+                            <select name="status">
+                                <option value="scheduled">開催予定</option>
+                                <option value="active">開催中</option>
+                                <option value="completed">終了</option>
+                            </select>
+                        </label>
+                    </div>
+                    <p class="admin-actions admin-actions-spaced">
+                        <button class="admin-button" type="submit">保存する</button>
+                        <a class="admin-button admin-button-secondary" href="./session-list.html">一覧へ戻る</a>
+                    </p>
+                    <p class="admin-notice" data-form-feedback role="status" hidden></p>
+                </form>
+            </section>
+            <a class="admin-text-link" href="./main.html">Adminトップへ戻る</a>
+        </div>
+    </main>
+    <script src="../../js/home/module/headermodule/headermodule.js"></script>
+    <script src="../../js/home/api-client.js?v=admin-management-1"></script>
+    <script src="../../js/home/admin-pages.js?v=admin-management-1"></script>
+</body>
+</html>

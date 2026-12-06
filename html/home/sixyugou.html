@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>集合者一覧 | EventITadmins</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../css/home/module/header/header.css">
+    <link rel="stylesheet" href="../../css/home/admin-pages.css">
+</head>
+<body>
+    <div id="header"></div>
+    <main class="admin-page">
+        <div class="admin-container">
+            <nav class="admin-breadcrumb" aria-label="パンくずリスト">
+                <a href="./main.html">Adminトップ</a><span aria-hidden="true">/</span><span>集合者一覧</span>
+            </nav>
+            <header class="admin-page-header">
+                <div>
+                    <p class="admin-eyebrow">ATTENDANCE</p>
+                    <h1>集合者一覧</h1>
+                    <p class="admin-lead">セッションごとの集合登録と登録順を確認します。</p>
+                </div>
+                <button class="admin-button admin-button-secondary" id="export-attendance" type="button">CSV出力</button>
+            </header>
+            <p id="attendance-status" class="admin-notice" role="status">セッションを読み込んでいます。</p>
+            <section class="admin-card admin-actions">
+                <label class="admin-field">イベントカード
+                    <select id="attendance-card-selector"></select>
+                </label>
+                <label class="admin-field">セッション
+                    <select id="attendance-session-selector"></select>
+                </label>
+                <strong id="attendance-count">—名</strong>
+            </section>
+            <div class="admin-table-wrap admin-top-gap">
+                <table class="admin-table">
+                    <thead>
+                        <tr><th>登録順</th><th>氏名</th><th>登録日時</th><th>操作</th></tr>
+                    </thead>
+                    <tbody id="attendance-rows"></tbody>
+                </table>
+            </div>
+            <p class="admin-actions admin-top-gap">
+                <a class="admin-button admin-button-secondary" href="./qryomitori.html">読み取り方法</a>
+                <a class="admin-button admin-button-secondary" href="./main.html">Adminトップへ戻る</a>
+            </p>
+        </div>
+    </main>
+    <script src="../../js/home/module/headermodule/headermodule.js"></script>
+    <script src="../../js/home/api-client.js"></script>
+    <script src="../../js/home/attendance-list.js"></script>
+</body>
+</html>

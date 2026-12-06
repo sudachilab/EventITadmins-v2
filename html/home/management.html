@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>管理画面 | EventITadmins</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../css/home/module/header/header.css">
+    <link rel="stylesheet" href="../../css/home/admin-pages.css?v=admin-management-1">
+</head>
+<body>
+    <div id="header"></div>
+    <main class="admin-page">
+        <div class="admin-container">
+            <nav class="admin-breadcrumb" aria-label="パンくずリスト">
+                <a href="./main.html">Adminトップ</a><span aria-hidden="true">/</span><span>管理</span>
+            </nav>
+            <header class="admin-page-header">
+                <div>
+                    <p class="admin-eyebrow">ADMINISTRATION</p>
+                    <h1>管理画面</h1>
+                    <p class="admin-lead">管理者アカウントと新規セッションの共通初期値を管理します。</p>
+                </div>
+            </header>
+            <div class="admin-grid">
+                <section class="admin-card" aria-labelledby="admin-users-heading">
+                    <h2 id="admin-users-heading">管理者アカウント</h2>
+                    <p>Googleログイン済みユーザーをUIDと確認済みメールアドレスで許可リストへ登録します。パスワードやGoogleアカウントは作成しません。</p>
+                    <p class="admin-notice admin-notice-warning" id="admin-users-status" role="status">管理者一覧を読み込んでいます。</p>
+                    <form id="admin-user-form">
+                        <div class="admin-form-grid">
+                            <label class="admin-field">
+                                Firebase Auth UID
+                                <input name="uid" required maxlength="128" autocomplete="off">
+                            </label>
+                            <label class="admin-field">
+                                Googleログインのメールアドレス
+                                <input name="email" type="email" required maxlength="254" autocomplete="email">
+                            </label>
+                        </div>
+                        <p class="admin-notice">追加するユーザーは先にGoogleログインを一度行い、Firebase Authenticationに表示されるUIDを確認してください。</p>
+                        <button class="admin-button" type="submit">管理者を追加</button>
+                    </form>
+                    <div class="admin-table-wrap admin-top-gap">
+                        <table class="admin-table">
+                            <thead>
+                                <tr><th scope="col">UID</th><th scope="col">メールアドレス</th><th scope="col">権限</th><th scope="col">状態</th><th scope="col">操作</th></tr>
+                            </thead>
+                            <tbody id="admin-users-body">
+                                <tr><td colspan="5">読み込み中です。</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+                <section class="admin-card" aria-labelledby="system-settings-heading">
+                    <h2 id="system-settings-heading">共通設定</h2>
+                    <p>新規作成するセッションの初期値です。既存セッションやQRの有効期限には影響しません。</p>
+                    <p class="admin-notice" id="system-settings-status" role="status">共通設定を読み込んでいます。</p>
+                    <form id="system-settings-form">
+                        <div class="admin-form-grid">
+                            <label class="admin-field admin-field-full">
+                                初期セッション名
+                                <input name="defaultSessionName" required maxlength="100">
+                            </label>
+                            <label class="admin-field">
+                                標準セッション時間（分）
+                                <input name="defaultSessionDurationMinutes" type="number" min="15" max="1440" step="1" required>
+                            </label>
+                        </div>
+                        <p class="admin-actions admin-actions-spaced">
+                            <button class="admin-button" type="submit">共通設定を保存</button>
+                        </p>
+                    </form>
+                </section>
+            </div>
+            <p class="admin-actions">
+                <a class="admin-button admin-button-secondary" href="./management-detail.html">初期設定・連携状況</a>
+                <a class="admin-button admin-button-secondary" href="./main.html">Adminトップへ戻る</a>
+            </p>
+        </div>
+    </main>
+    <script src="../../js/home/module/headermodule/headermodule.js"></script>
+    <script src="../../js/home/api-client.js?v=admin-management-1"></script>
+    <script src="../../js/home/management.js?v=admin-management-1"></script>
+</body>
+</html>

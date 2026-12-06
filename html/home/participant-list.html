@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>参加者管理 | EventITadmins</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../css/home/module/header/header.css">
+    <link rel="stylesheet" href="../../css/home/admin-pages.css">
+</head>
+<body>
+    <div id="header"></div>
+    <main class="admin-page">
+        <div class="admin-container">
+            <nav class="admin-breadcrumb" aria-label="パンくずリスト">
+                <a href="./main.html">Adminトップ</a><span aria-hidden="true">/</span><span>参加者管理</span>
+            </nav>
+            <header class="admin-page-header">
+                <div>
+                    <p class="admin-eyebrow">PARTICIPANTS</p>
+                    <h1>参加者管理</h1>
+                    <p class="admin-lead">EventITadmins側に同期済みの参加者をイベントカードに割り当てます。</p>
+                </div>
+            </header>
+            <p id="participant-status" class="admin-notice" role="status">参加者一覧を読み込んでいます。</p>
+            <section class="admin-card">
+                <div class="admin-actions">
+                    <label class="admin-field">イベントカード
+                        <select id="participant-card-selector"></select>
+                    </label>
+                    <label class="admin-field">検索
+                        <input id="participant-query" type="search" placeholder="参加者名で検索">
+                    </label>
+                    <button class="admin-button admin-button-secondary" id="sync-participants" type="button" disabled>同期アクセス未確認</button>
+                    <button class="admin-button" id="assign-participants" type="button">選択した参加者を割り当て</button>
+                </div>
+                <p class="admin-notice">表示対象はEventITadmins側に同期済みの参加者です。同期を有効にするには、EventIT本体の participants / creator_auth を読み取れる既存API、または現行Firestore RulesによるGoogleログインユーザーの読み取り許可が必要です。EventIT本体の設定・Rulesは変更せず、許可経路を確認できるまで接続しません。Security Rulesの制限により、割当は一度に最大10名です。</p>
+            </section>
+            <div class="admin-table-wrap admin-top-gap">
+                <table class="admin-table">
+                    <thead>
+                        <tr><th>選択</th><th>参加者名</th><th>登録者</th><th>地域</th><th>カード割当</th><th>操作</th></tr>
+                    </thead>
+                    <tbody id="participant-rows"></tbody>
+                </table>
+            </div>
+            <p class="admin-actions admin-top-gap">
+                <a class="admin-button admin-button-secondary" href="./main.html">Adminトップへ戻る</a>
+            </p>
+        </div>
+    </main>
+    <script src="../../js/home/module/headermodule/headermodule.js"></script>
+    <script src="../../js/home/api-client.js"></script>
+    <script src="../../js/home/participants.js"></script>
+</body>
+</html>

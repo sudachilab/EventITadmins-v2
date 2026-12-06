@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>画面④: 受付結果画面</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-slate-100 min-h-screen flex items-center justify-center p-4 text-slate-800">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full p-6 text-center">
+        <div class="flex justify-between items-center mb-4">
+            <span class="text-xs bg-slate-100 text-slate-600 px-3 py-1 rounded-full">画面④：受付結果画面 (1回目)</span>
+            <span class="text-xs text-emerald-600 font-bold"><i class="fa-solid fa-circle"></i> 成功</span>
+        </div>
+
+        <div class="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl">
+            <i class="fa-solid fa-check"></i>
+        </div>
+
+        <h2 class="text-2xl font-bold text-slate-900 mb-1">受付完了</h2>
+        <p class="text-xs text-slate-500 mb-6">参加者確認・カード有効日照合が完了しました</p>
+
+        <div class="space-y-3 text-left bg-slate-50 p-4 rounded-xl border border-slate-100 mb-6">
+            <div class="flex justify-between border-b pb-2 border-slate-200">
+                <span class="text-xs text-slate-500">参加者氏名</span>
+                <span class="text-sm font-bold text-slate-800">山田 太郎</span>
+            </div>
+            <div class="flex justify-between border-b pb-2 border-slate-200">
+                <span class="text-xs text-slate-500">参加者ID</span>
+                <span class="text-sm font-mono text-slate-800">USR-001</span>
+            </div>
+            <div class="flex justify-between border-b pb-2 border-slate-200">
+                <span class="text-xs text-slate-500">ステータス</span>
+                <span class="text-sm font-bold text-emerald-600">受付済みに更新</span>
+            </div>
+            <div class="flex justify-between">
+                <span class="text-xs text-slate-500">受付日時</span>
+                <span class="text-sm font-medium text-slate-700">2026/11/22 17:00:12</span>
+            </div>
+        </div>
+
+        <a href="qryomitori.html" class="w-full bg-slate-900 hover:bg-slate-800 text-white py-3 rounded-xl font-bold transition text-sm flex items-center justify-center gap-2">
+            <i class="fa-solid fa-arrow-left"></i> 次のQRコードを読み取る
+        </a>
+    </div>
+</body>
+</html>

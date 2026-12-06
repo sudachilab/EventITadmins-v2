@@ -1,0 +1,8 @@
+{
+  "name": "eventitadmins",
+  "private": true,
+  "scripts": {
+    "pages:build": "node scripts/prepare-hosting.js",
+    "pages:watch": "node scripts/watch-hosting.js"
+  }
+}

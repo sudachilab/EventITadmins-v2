@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>セッション一覧 | EventITadmins</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../css/home/module/header/header.css">
+    <link rel="stylesheet" href="../../css/home/admin-pages.css">
+</head>
+<body>
+    <div id="header"></div>
+    <main class="admin-page">
+        <div class="admin-container">
+            <nav class="admin-breadcrumb" aria-label="パンくずリスト">
+                <a href="./main.html">Adminトップ</a><span aria-hidden="true">/</span><span>セッション一覧</span>
+            </nav>
+            <header class="admin-page-header">
+                <div>
+                    <p class="admin-eyebrow">EVENTIT ADMINS</p>
+                    <h1>セッション一覧</h1>
+                    <p class="admin-lead">イベントカードに紐付くセッションを確認します。</p>
+                </div>
+                <a class="admin-button" id="create-session-link" href="./session-create.html">セッション新規作成</a>
+            </header>
+            <p class="admin-notice" id="session-list-status" role="status">セッションを読み込んでいます。</p>
+            <section class="admin-card" aria-labelledby="event-heading">
+                <h2 id="event-heading">イベントカード</h2>
+                <dl class="admin-definition">
+                    <dt>対象カード</dt><dd><select id="session-card-selector" aria-label="対象イベントカード"></select></dd>
+                    <dt>セッション数</dt><dd id="session-count">—</dd>
+                </dl>
+            </section>
+            <div class="admin-table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr><th>セッション</th><th>開催日時</th><th>状態</th><th>集合者</th><th>操作</th></tr>
+                    </thead>
+                    <tbody id="session-rows"></tbody>
+                </table>
+            </div>
+            <p class="admin-actions admin-top-gap">
+                <a class="admin-button admin-button-secondary" href="./main.html">Adminトップへ戻る</a>
+            </p>
+        </div>
+    </main>
+    <script src="../../js/home/module/headermodule/headermodule.js"></script>
+    <script src="../../js/home/api-client.js"></script>
+    <script src="../../js/home/sessions.js"></script>
+</body>
+</html>

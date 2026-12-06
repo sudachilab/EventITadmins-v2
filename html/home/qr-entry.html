@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>QR受付 | EventITadmins</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root { color-scheme: light; font-family: "Noto Sans JP", sans-serif; color: #172b3b; background: #f3f6f8; }
+        * { box-sizing: border-box; }
+        body { min-height: 100vh; margin: 0; display: grid; place-items: center; padding: 24px; }
+        main { width: min(100%, 520px); padding: 32px; border: 1px solid #dce5eb; border-radius: 18px; background: #fff; box-shadow: 0 14px 40px #173a5512; }
+        .brand { margin: 0 0 8px; color: #174e79; font-size: 13px; font-weight: 700; letter-spacing: .08em; }
+        h1 { margin: 0; color: #174e79; font-size: 25px; }
+        .lead { color: #607282; line-height: 1.7; }
+        .participant { margin: 24px 0; padding: 18px; border-radius: 12px; background: #f4f8fb; }
+        .label { margin: 0 0 4px; color: #647887; font-size: 13px; }
+        .value { margin: 0; font-size: 19px; font-weight: 700; overflow-wrap: anywhere; }
+        .status { min-height: 54px; margin: 18px 0; padding: 14px 16px; border-radius: 10px; background: #edf4f8; color: #174e79; line-height: 1.6; }
+        .status.error { background: #fff1f0; color: #9f2822; }
+        button { width: 100%; min-height: 48px; border: 0; border-radius: 9px; background: #174e79; color: white; font: inherit; font-weight: 700; cursor: pointer; }
+        button:disabled { opacity: .6; cursor: not-allowed; }
+        .login-link { display: block; margin-top: 12px; color: #174e79; font-weight: 700; }
+        [hidden] { display: none !important; }
+        @media (max-width: 480px) { body { padding: 14px; } main { padding: 24px 20px; } h1 { font-size: 22px; } }
+    </style>
+</head>
+<body>
+    <main>
+        <p class="brand">EVENTITADMINS</p>
+        <h1>参加確認</h1>
+        <p class="lead">参加者と対象セッションを確認しています。</p>
+        <section class="participant" aria-live="polite">
+            <p class="label">参加者</p>
+            <p class="value" id="participant-name">確認中</p>
+            <p class="label" style="margin-top:16px">イベント / セッション</p>
+            <p class="value" id="session-name">確認中</p>
+        </section>
+        <p class="status" id="status" role="status">QR情報を確認しています。</p>
+        <button id="confirm" type="button" hidden>登録を確定</button>
+        <button id="retry" type="button" hidden style="margin-top:10px">確認を再試行</button>
+        <a class="login-link" id="admin-login" href="./index.html" target="_blank" rel="noopener noreferrer" hidden>管理者ログインはこちら（別タブ）</a>
+    </main>
+    <script>
+        const statusElement = document.getElementById("status");
+        const confirmButton = document.getElementById("confirm");
+        const retryButton = document.getElementById("retry");
+        const adminLoginLink = document.getElementById("admin-login");
+        let token = null;
+        let currentRegistration = null;
+        let initializationId = 0;
+
+        function readTokenFromLocation() {
+            token = new URLSearchParams(location.hash.slice(1)).get("t");
+            if (token) history.replaceState(null, "", `${location.pathname}${location.search}`);
+        }
+
+        readTokenFromLocation();
+
+        if (
+            new URLSearchParams(location.search).get("emulator") === "1"
+            && ["localhost", "127.0.0.1"].includes(location.hostname)
+        ) {
+            adminLoginLink.href = "./index.html?emulator=1";
+        }
+
+        function setStatus(message, isError) {
+            statusElement.textContent = message;
+            statusElement.classList.toggle("error", Boolean(isError));
+        }
+
+        async function sha256(value) {
+            const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+            return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+        }
+
+        async function confirmRegistration() {
+            if (!currentRegistration) return;
+            const registrationToken = token;
+            confirmButton.disabled = true;
+            try {
+                const { getAdminFirestore } = await import("../../js/home/firebase-auth.js");
+                const { nextStep: determineNextStep } = await import("../../js/home/spark-data.mjs");
+                const { db, firestoreSdk: sdk } = await getAdminFirestore();
+                const tokenHash = await sha256(registrationToken);
+                const tokenRef = sdk.doc(db, "qrTokens", tokenHash);
+                const expectedStep = currentRegistration.nextStep;
+                let retryCount = 0;
+                let response;
+                while (true) {
+                    const operationId = crypto.randomUUID();
+                    const slotId = crypto.randomUUID();
+                    let sessionRefForRetry = null;
+                    let attemptedAttendanceSequence = null;
+                    try {
+                        response = await sdk.runTransaction(db, async transaction => {
+                            const tokenSnapshot = await transaction.get(tokenRef);
+                            if (!tokenSnapshot.exists() || tokenSnapshot.get("isActive") !== true) {
+                                throw new Error("QRコードが無効、または見つかりません。");
+                            }
+                            const tokenData = tokenSnapshot.data();
+                            const qrRef = sdk.doc(db, "qrs", tokenData.qrId);
+                            const cardRef = sdk.doc(db, "cards", tokenData.cardId);
+                            const sessionRef = sdk.doc(db, "sessions", tokenData.sessionId);
+                            sessionRefForRetry = sessionRef;
+                            const memberRef = sdk.doc(db, "cards", tokenData.cardId, "participants", tokenData.participantId);
+                            const attendanceRef = sdk.doc(db, "sessions", tokenData.sessionId, "attendances", tokenData.participantId);
+                            const rollcallRef = sdk.doc(db, "sessions", tokenData.sessionId, "rollcalls", tokenData.participantId);
+                            const [qr, card, session, member, attendance, rollcall] = await Promise.all([
+                                transaction.get(qrRef),
+                                transaction.get(cardRef),
+                                transaction.get(sessionRef),
+                                transaction.get(memberRef),
+                                transaction.get(attendanceRef),
+                                transaction.get(rollcallRef)
+                            ]);
+                            if (!qr.exists() || !card.exists() || !session.exists() || !member.exists()) {
+                                throw new Error("対象データが見つかりません。");
+                            }
+                            if (
+                                qr.get("tokenHash") !== tokenHash
+                                || qr.get("isActive") !== true
+                                || qr.get("cardId") !== tokenData.cardId
+                                || qr.get("sessionId") !== tokenData.sessionId
+                                || qr.get("participantId") !== tokenData.participantId
+                                || !qr.get("expiresAt")
+                                || qr.get("expiresAt").toMillis() <= Date.now()
+                                || tokenData.expiresAt.toMillis() !== qr.get("expiresAt").toMillis()
+                                || card.get("status") !== "active"
+                                || card.get("activeSessionId") !== tokenData.sessionId
+                                || session.get("cardId") !== tokenData.cardId
+                                || session.get("status") === "completed"
+                                || !session.get("endsAt")
+                                || session.get("endsAt").toMillis() <= Date.now()
+                            ) {
+                                throw new Error("QRコードまたは対象セッションが無効、もしくは期限切れです。");
+                            }
+
+                            const nextStep = determineNextStep({
+                                checkedInAt: member.get("checkedInAt"),
+                                hasAttendance: attendance.exists(),
+                                hasRollcall: rollcall.exists()
+                            });
+                            if (nextStep === "complete") {
+                                return { step: nextStep, alreadyProcessed: true };
+                            }
+                            if (nextStep !== expectedStep) {
+                                throw new Error("登録状況が更新されています。画面を再読み込みしてください。");
+                            }
+
+                            if (nextStep === "reception") {
+                                transaction.update(memberRef, {
+                                    checkedInAt: sdk.serverTimestamp(),
+                                    receptionQrId: tokenData.qrId,
+                                    updatedAt: sdk.serverTimestamp()
+                                });
+                            } else if (nextStep === "attendance") {
+                                const previousOrder = session.get("attendanceSequence");
+                                if (!Number.isSafeInteger(previousOrder) || previousOrder < 0) {
+                                    throw new Error("集合順の情報に不整合があります。");
+                                }
+                                attemptedAttendanceSequence = previousOrder;
+                                const attendanceOrder = previousOrder + 1;
+                                const slotRef = sdk.doc(db, "sessions", tokenData.sessionId, "attendanceSlots", slotId);
+                                transaction.set(slotRef, {
+                                    participantId: tokenData.participantId,
+                                    attendanceOrder,
+                                    qrId: tokenData.qrId,
+                                    registeredAt: sdk.serverTimestamp(),
+                                    requestId: operationId
+                                });
+                                transaction.set(attendanceRef, {
+                                    cardId: tokenData.cardId,
+                                    participantId: tokenData.participantId,
+                                    sessionId: tokenData.sessionId,
+                                    attendanceOrder,
+                                    registeredAt: sdk.serverTimestamp(),
+                                    requestId: operationId,
+                                    qrId: tokenData.qrId,
+                                    slotId
+                                });
+                                transaction.update(sessionRef, {
+                                    attendanceSequence: attendanceOrder,
+                                    lastAttendanceSlotId: slotId,
+                                    updatedAt: sdk.serverTimestamp()
+                                });
+                            } else {
+                                transaction.set(rollcallRef, {
+                                    cardId: tokenData.cardId,
+                                    participantId: tokenData.participantId,
+                                    sessionId: tokenData.sessionId,
+                                    checkedAt: sdk.serverTimestamp(),
+                                    requestId: operationId,
+                                    qrId: tokenData.qrId
+                                });
+                            }
+                            return { step: nextStep, alreadyProcessed: false };
+                        });
+                        break;
+                    } catch (error) {
+                        if (
+                            error.code !== "permission-denied"
+                            || attemptedAttendanceSequence === null
+                            || !sessionRefForRetry
+                            || retryCount >= 2
+                        ) {
+                            throw error;
+                        }
+                        const latestSession = await sdk.getDoc(sessionRefForRetry);
+                        const latestSequence = latestSession.get("attendanceSequence");
+                        if (
+                            !latestSession.exists()
+                            || !Number.isSafeInteger(latestSequence)
+                            || latestSequence <= attemptedAttendanceSequence
+                        ) {
+                            throw error;
+                        }
+                        retryCount += 1;
+                    }
+                }
+                setStatus(
+                    response.alreadyProcessed
+                        ? "受付・集合・点呼はすべて完了しています。追加登録はありません。"
+                        : `${{ reception: "受付", attendance: "集合", rollcall: "点呼" }[response.step]}を登録しました。`,
+                    false
+                );
+                confirmButton.hidden = true;
+                currentRegistration = null;
+                await initialize();
+            } catch (error) {
+                setStatus(error.message || "登録を完了できませんでした。状態を再確認してください。", true);
+                confirmButton.disabled = false;
+                await initialize();
+            }
+        }
+
+        async function initialize() {
+            const requestId = ++initializationId;
+            const requestToken = token;
+            retryButton.hidden = true;
+            confirmButton.hidden = true;
+            confirmButton.disabled = false;
+            currentRegistration = null;
+            if (!requestToken) {
+                setStatus("QR情報がURLにありません。", true);
+                return;
+            }
+            try {
+                const { getAdminFirestore } = await import("../../js/home/firebase-auth.js");
+                const { nextStep: determineNextStep } = await import("../../js/home/spark-data.mjs");
+                const { db, firestoreSdk: sdk } = await getAdminFirestore();
+                if (!/^[A-Za-z0-9_-]{40,64}$/.test(requestToken)) {
+                    throw new Error("QRコードの形式が正しくありません。");
+                }
+                const tokenBytes = new TextEncoder().encode(requestToken);
+                const digest = await crypto.subtle.digest("SHA-256", tokenBytes);
+                const tokenHash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+                const tokenRef = sdk.doc(db, "qrTokens", tokenHash);
+                const tokenSnapshot = await sdk.getDoc(tokenRef);
+                if (!tokenSnapshot.exists() || tokenSnapshot.get("isActive") !== true) {
+                    throw new Error("QRコードが無効、または見つかりません。");
+                }
+                const tokenData = tokenSnapshot.data();
+                if (
+                    typeof tokenData.qrId !== "string"
+                    || typeof tokenData.cardId !== "string"
+                    || typeof tokenData.sessionId !== "string"
+                    || typeof tokenData.participantId !== "string"
+                    || !tokenData.expiresAt
+                    || tokenData.expiresAt.toMillis() <= Date.now()
+                ) {
+                    throw new Error("QRコードの情報が不正、または有効期限切れです。");
+                }
+                const qrSnapshot = await sdk.getDoc(sdk.doc(db, "qrs", tokenData.qrId));
+                if (!qrSnapshot.exists()) throw new Error("QRコードの情報が見つかりません。");
+                const qr = qrSnapshot.data();
+                if (
+                    qr.isActive !== true || qr.tokenHash !== tokenHash
+                    || qr.cardId !== tokenData.cardId
+                    || qr.sessionId !== tokenData.sessionId
+                    || qr.participantId !== tokenData.participantId
+                    || !qr.expiresAt || qr.expiresAt.toMillis() <= Date.now()
+                    || qr.expiresAt.toMillis() !== tokenData.expiresAt.toMillis()
+                ) {
+                    throw new Error("このQRコードは無効、または有効期限切れです。");
+                }
+                const [card, session, member, participant, attendance, rollcall] = await Promise.all([
+                    sdk.getDoc(sdk.doc(db, "cards", tokenData.cardId)),
+                    sdk.getDoc(sdk.doc(db, "sessions", tokenData.sessionId)),
+                    sdk.getDoc(sdk.doc(db, "cards", tokenData.cardId, "participants", tokenData.participantId)),
+                    sdk.getDoc(sdk.doc(db, "participants", tokenData.participantId)),
+                    sdk.getDoc(sdk.doc(db, "sessions", tokenData.sessionId, "attendances", tokenData.participantId)),
+                    sdk.getDoc(sdk.doc(db, "sessions", tokenData.sessionId, "rollcalls", tokenData.participantId))
+                ]);
+                if (!card.exists() || !session.exists() || !member.exists() || !participant.exists()) {
+                    throw new Error("対象データが見つかりません。");
+                }
+                if (
+                    card.get("activeSessionId") !== tokenData.sessionId
+                    || session.get("cardId") !== tokenData.cardId
+                    || card.get("status") === "archived"
+                    || session.get("status") === "completed"
+                    || !session.get("endsAt")
+                    || session.get("endsAt").toMillis() <= Date.now()
+                ) {
+                    throw new Error("対象セッションは無効、または終了しています。");
+                }
+                if (requestId !== initializationId) return;
+                document.getElementById("participant-name").textContent = participant.get("name") || "—";
+                document.getElementById("session-name").textContent =
+                    `${card.get("name") || "—"} / ${session.get("name") || "—"}`;
+                const nextStep = determineNextStep({
+                    checkedInAt: member.get("checkedInAt"),
+                    hasAttendance: attendance.exists(),
+                    hasRollcall: rollcall.exists()
+                });
+                const state = {
+                    reception: "次の登録: 受付",
+                    attendance: "次の登録: 集合",
+                    rollcall: "次の登録: 点呼",
+                    complete: "受付・集合・点呼はすべて完了しています。"
+                };
+                setStatus(state[nextStep], false);
+                if (nextStep !== "complete") {
+                    currentRegistration = { nextStep };
+                    confirmButton.textContent = `${{ reception: "受付", attendance: "集合", rollcall: "点呼" }[nextStep]}登録を確定`;
+                    confirmButton.hidden = false;
+                }
+                adminLoginLink.hidden = true;
+            } catch (error) {
+                if (requestId !== initializationId) return;
+                if (error.message && error.message.includes("管理者として登録")) {
+                    adminLoginLink.hidden = false;
+                    setStatus("QR内容の確認にはEventITadmins管理者としてのログインが必要です。許可されていないアカウントでは閲覧できません。", true);
+                } else {
+                    setStatus(error.message || "QR情報を確認できません。", true);
+                }
+                retryButton.hidden = false;
+            }
+        }
+
+        retryButton.addEventListener("click", initialize);
+        confirmButton.addEventListener("click", confirmRegistration);
+        window.addEventListener("hashchange", () => {
+            readTokenFromLocation();
+            initialize();
+        });
+        initialize();
+    </script>
+</body>
+</html>

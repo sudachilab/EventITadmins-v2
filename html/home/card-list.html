@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>カード管理 | EventITadmins</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../css/home/module/header/header.css">
+    <link rel="stylesheet" href="../../css/home/admin-pages.css">
+</head>
+<body>
+    <div id="header"></div>
+    <main class="admin-page">
+        <div class="admin-container">
+            <nav class="admin-breadcrumb" aria-label="パンくずリスト">
+                <a href="./main.html">Adminトップ</a><span aria-hidden="true">/</span><span>カード管理</span>
+            </nav>
+            <header class="admin-page-header">
+                <div>
+                    <p class="admin-eyebrow">EVENT CARDS</p>
+                    <h1>カード管理</h1>
+                    <p class="admin-lead">イベントカードと参加者の管理単位を作成します。</p>
+                </div>
+            </header>
+            <p id="card-status" class="admin-notice" role="status">カード一覧を読み込んでいます。</p>
+            <section class="admin-card">
+                <h2>イベントカードを作成</h2>
+                <form id="create-card-form" class="admin-form-grid">
+                    <label class="admin-field">カード名
+                        <input name="name" required maxlength="255" placeholder="例：秋のイベント">
+                    </label>
+                    <label class="admin-field">開催日
+                        <input name="event_date" type="date">
+                    </label>
+                    <p class="admin-actions admin-field-full">
+                        <button class="admin-button" type="submit">カードを作成</button>
+                    </p>
+                </form>
+            </section>
+            <section class="admin-card admin-top-gap">
+                <h2>登録済みカード</h2>
+                <div class="admin-table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr><th>カード名</th><th>開催日</th><th>状態</th><th>有効セッション</th><th>操作</th></tr>
+                        </thead>
+                        <tbody id="card-rows"></tbody>
+                    </table>
+                </div>
+            </section>
+            <p class="admin-actions admin-top-gap">
+                <a class="admin-button admin-button-secondary" href="./main.html">Adminトップへ戻る</a>
+            </p>
+        </div>
+    </main>
+    <script src="../../js/home/module/headermodule/headermodule.js"></script>
+    <script src="../../js/home/api-client.js"></script>
+    <script src="../../js/home/cards.js"></script>
+</body>
+</html>

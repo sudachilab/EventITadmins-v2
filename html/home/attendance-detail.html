@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>集合者詳細 | EventITadmins</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../css/home/module/header/header.css">
+    <link rel="stylesheet" href="../../css/home/admin-pages.css">
+</head>
+<body>
+    <div id="header"></div>
+    <main class="admin-page">
+        <div class="admin-container">
+            <nav class="admin-breadcrumb" aria-label="パンくずリスト">
+                <a href="./main.html">Adminトップ</a><span aria-hidden="true">/</span>
+                <a href="./sixyugou.html">集合者一覧</a><span aria-hidden="true">/</span><span>集合者詳細</span>
+            </nav>
+            <header class="admin-page-header">
+                <div>
+                    <p class="admin-eyebrow">ATTENDANCE DETAIL</p>
+                    <h1>集合者詳細</h1>
+                    <p class="admin-lead">セッション内の集合登録情報を確認します。</p>
+                </div>
+            </header>
+            <p id="attendance-detail-status" class="admin-notice" role="status">集合情報を読み込んでいます。</p>
+            <section class="admin-card">
+                <h2>参加者情報</h2>
+                <dl class="admin-definition">
+                    <dt>参加者ID</dt><dd id="attendance-participant-id">—</dd>
+                    <dt>氏名</dt><dd id="attendance-participant-name">—</dd>
+                    <dt>イベント</dt><dd id="attendance-card-name">—</dd>
+                    <dt>セッション</dt><dd id="attendance-session-name">—</dd>
+                    <dt>集合登録日時</dt><dd id="attendance-registered-at">—</dd>
+                    <dt>登録順</dt><dd id="attendance-order">—</dd>
+                </dl>
+            </section>
+            <div class="admin-actions">
+                <a class="admin-button admin-button-secondary" id="attendance-back-link" href="./sixyugou.html">集合者一覧へ戻る</a>
+                <a class="admin-button admin-button-secondary" id="attendance-rollcall-link" href="./rollcall.html">点呼状況を見る</a>
+                <a class="admin-text-link" href="./main.html">Adminトップへ戻る</a>
+            </div>
+        </div>
+    </main>
+    <script src="../../js/home/module/headermodule/headermodule.js"></script>
+    <script src="../../js/home/api-client.js"></script>
+    <script src="../../js/home/attendance-detail.js"></script>
+</body>
+</html>

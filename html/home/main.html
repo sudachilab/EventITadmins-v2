@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>イベント参加者・集合者管理システム</title>
+    <link rel="stylesheet" href="../../css/home/module/header/header.css">
+    <link rel="stylesheet" href="../../css/home/index.css">
+    <link rel="stylesheet" href="../../css/home/admin-pages.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="header">
+        <header class="site-header">
+            <div class="header-inner">
+                <a href="./main.html" class="header-brand">
+                    <span class="brand-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m12 2 9 5-9 5-9-5 9-5Z"/>
+                            <path d="m3 12 9 5 9-5"/>
+                            <path d="m3 17 9 5 9-5"/>
+                        </svg>
+                    </span>
+                    <span class="brand-text">
+                        <span class="brand-title">すだちラボ</span>
+                        <span class="brand-subtitle">QRコード生成・管理</span>
+                    </span>
+                </a>
+
+                <div class="header-actions">
+                    <nav class="header-nav" aria-label="メインナビゲーション">
+                        <a href="./main.html">ホーム</a>
+                        <a href="./card-list.html">カード管理</a>
+                        <a href="./participant-list.html">参加者</a>
+                        <a href="./qr-generate.html">QRコード発行</a>
+                        <a href="./sixyugou.html">集合者一覧</a>
+                    </nav>
+                    <button type="button" class="header-logout">ログアウト</button>
+                </div>
+
+                <button
+                    class="menu-toggle"
+                    type="button"
+                    aria-label="メニューを開く"
+                    aria-expanded="false"
+                    aria-controls="mobile-menu"
+                >
+                    <span class="menu-toggle-icon" aria-hidden="true">☰</span>
+                </button>
+            </div>
+
+            <div id="mobile-menu" class="mobile-menu" hidden>
+                <div class="mobile-menu-inner">
+                    <nav class="mobile-nav" aria-label="スマホ用ナビゲーション">
+                        <a href="./main.html">ホーム</a>
+                        <a href="./card-list.html">カード管理</a>
+                        <a href="./participant-list.html">参加者</a>
+                        <a href="./qr-generate.html">QRコード発行</a>
+                        <a href="./sixyugou.html">集合者一覧</a>
+                    </nav>
+                    <div class="mobile-user-name">管理者</div>
+                    <button type="button" class="mobile-logout" id="mobile-logout-button">
+                        ログアウト
+                    </button>
+                </div>
+            </div>
+        </header>
+    </div>
+    <main class="admin-home" id="main-content">
+        <div class="home-heading">
+            <p class="home-eyebrow">ADMIN HOME</p>
+            <h1>Adminトップ</h1>
+            <p class="home-lead">イベントの運営状況と管理機能を確認できます。</p>
+        </div>
+
+        <section class="home-section" aria-labelledby="menu-heading">
+            <div class="section-heading-row">
+                <div>
+                    <p class="section-eyebrow">QUICK ACCESS</p>
+                    <h2 class="section-heading" id="menu-heading">管理メニュー</h2>
+                </div>
+                <p class="section-description">利用する機能を選択してください</p>
+            </div>
+
+            <div class="menu-grid">
+                <a class="menu-card" href="./session-list.html">
+                    <div class="menu-card-art art-session" aria-hidden="true">
+                        <svg viewBox="0 0 64 64" fill="none">
+                            <rect x="12" y="13" width="40" height="38" rx="7" stroke="currentColor" stroke-width="2.5"/>
+                            <path d="M21 9v9m22-9v9M13 25h38" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                            <path d="M22 34h8m-8 8h20m-5-8h5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                            <circle cx="45" cy="44" r="10" fill="currentColor"/>
+                            <path d="M45 39v10m-5-5h10" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div class="menu-card-body">
+                        <div>
+                            <h3>セッション管理</h3>
+                            <p>セッションの作成・一覧・管理</p>
+                        </div>
+                        <span class="menu-card-status">一覧を見る</span>
+                    </div>
+                </a>
+
+                <a class="menu-card" href="./sixyugou.html">
+                    <div class="menu-card-art art-participants" aria-hidden="true">
+                        <svg viewBox="0 0 64 64" fill="none">
+                            <circle cx="25" cy="23" r="8" stroke="currentColor" stroke-width="2.5"/>
+                            <path d="M10 50c0-8.3 6.7-15 15-15s15 6.7 15 15v2H10v-2Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+                            <circle cx="46" cy="25" r="6" stroke="currentColor" stroke-width="2.5"/>
+                            <path d="M45 37c6.6-.7 12 4.5 12 11v2H44" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="m40 44 3 3 6-7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div class="menu-card-body">
+                        <div>
+                            <h3>集合者一覧</h3>
+                            <p>セッションごとの集合者情報を確認</p>
+                        </div>
+                        <span class="menu-card-status">一覧を見る</span>
+                    </div>
+                </a>
+
+                <a class="menu-card" href="./rollcall.html">
+                    <div class="menu-card-art art-rollcall" aria-hidden="true">
+                        <svg viewBox="0 0 64 64" fill="none">
+                            <rect x="13" y="11" width="38" height="43" rx="7" stroke="currentColor" stroke-width="2.5"/>
+                            <path d="M23 11V8h18v6H23v-3Z" fill="white" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+                            <path d="m21 29 3 3 5-6m3 4h9m-20 11 3 3 5-6m3 4h9" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div class="menu-card-body">
+                        <div>
+                            <h3>点呼状況</h3>
+                            <p>セッションごとの点呼状況を確認</p>
+                        </div>
+                        <span class="menu-card-status">状況を確認</span>
+                    </div>
+                </a>
+
+                <a class="menu-card" href="./management.html">
+                    <div class="menu-card-art art-admin" aria-hidden="true">
+                        <svg viewBox="0 0 64 64" fill="none">
+                            <path d="M32 9 51 20v24L32 55 13 44V20L32 9Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+                            <circle cx="32" cy="32" r="8" stroke="currentColor" stroke-width="2.5"/>
+                            <path d="M32 18v5m0 18v5M18 32h5m18 0h5M22.1 22.1l3.5 3.5m12.8 12.8 3.5 3.5m0-19.8-3.5 3.5m-12.8 12.8-3.5 3.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div class="menu-card-body">
+                        <div>
+                            <h3>管理画面</h3>
+                            <p>各種管理機能へアクセス</p>
+                        </div>
+                        <span class="menu-card-status">管理機能を見る</span>
+                    </div>
+                </a>
+                <a class="menu-card" href="./card-list.html">
+                    <div class="menu-card-art art-session" aria-hidden="true">
+                        <svg viewBox="0 0 64 64" fill="none">
+                            <rect x="11" y="13" width="42" height="38" rx="6" stroke="currentColor" stroke-width="2.5"/>
+                            <path d="M19 23h26M19 32h17M19 41h22" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div class="menu-card-body"><div><h3>カード管理</h3><p>イベントカードの作成・編集</p></div><span class="menu-card-status">管理する</span></div>
+                </a>
+                <a class="menu-card" href="./participant-list.html">
+                    <div class="menu-card-art art-participants" aria-hidden="true">
+                        <svg viewBox="0 0 64 64" fill="none">
+                            <circle cx="25" cy="23" r="8" stroke="currentColor" stroke-width="2.5"/>
+                            <path d="M10 51c0-8.3 6.7-15 15-15s15 6.7 15 15v1H10v-1Zm34-18 4 4 8-9" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div class="menu-card-body"><div><h3>参加者管理</h3><p>参加者の同期・カード割当</p></div><span class="menu-card-status">管理する</span></div>
+                </a>
+            </div>
+        </section>
+
+        <section class="home-section today-section" aria-labelledby="today-heading">
+            <div class="section-heading-row">
+                <div>
+                    <p class="section-eyebrow">TODAY</p>
+                    <h2 class="section-heading" id="today-heading">本日の状況</h2>
+                </div>
+                <label class="dashboard-card-label" for="dashboard-card-selector">対象カード
+                    <select id="dashboard-card-selector" aria-describedby="dashboard-status">
+                        <option value="">読み込み中...</option>
+                    </select>
+                </label>
+            </div>
+
+            <div class="status-grid">
+                <article class="today-event-card">
+                    <div class="status-icon event-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M12 21s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                            <circle cx="12" cy="9" r="2.5" stroke="currentColor" stroke-width="1.8"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="status-label">当日の対象カード</p>
+                        <h3 class="event-name" id="dashboard-card-name">読み込み中...</h3>
+                        <p class="event-detail" id="dashboard-card-detail">カード情報を取得しています。</p>
+                    </div>
+                </article>
+
+                <article class="status-card">
+                    <div class="status-card-top">
+                        <span class="status-icon reception-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <path d="M4 12h11m-4-4 4 4-4 4m5-11h3a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </span>
+                        <span class="status-trend">受付済</span>
+                    </div>
+                    <p class="status-label">受付状況</p>
+                    <p class="status-value"><strong id="dashboard-reception-count">—</strong><span id="dashboard-participant-total">/ —名</span></p>
+                    <div class="status-progress" role="img" aria-label="受付状況">
+                        <span class="progress-reception" id="dashboard-reception-progress"></span>
+                    </div>
+                </article>
+
+                <article class="status-card">
+                    <div class="status-card-top">
+                        <span class="status-icon gathering-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <path d="M16 20v-1.5a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4V20m7-9a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm7-7.5a4 4 0 0 1 0 7.8m4 8.7v-1.5a4 4 0 0 0-3-3.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </span>
+                        <span class="status-trend">集合済</span>
+                    </div>
+                    <p class="status-label">集合状況</p>
+                    <p class="status-value"><strong id="dashboard-attendance-count">—</strong><span id="dashboard-attendance-total">/ —名</span></p>
+                    <div class="status-progress" role="img" aria-label="集合状況 62.5パーセント">
+                        <span class="progress-gathering" id="dashboard-attendance-progress"></span>
+                    </div>
+                </article>
+
+                <article class="status-card">
+                    <div class="status-card-top">
+                        <span class="status-icon rollcall-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <path d="M8 5H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-3M8 3h8v4H8V3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                                <path d="m8 14 2.5 2.5L16 11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </span>
+                        <span class="status-trend">点呼済</span>
+                    </div>
+                    <p class="status-label">点呼状況</p>
+                    <p class="status-value"><strong id="dashboard-rollcall-count">—</strong><span id="dashboard-rollcall-total">/ —名</span></p>
+                    <div class="status-progress" role="img" aria-label="点呼状況 約54.2パーセント">
+                        <span class="progress-rollcall" id="dashboard-rollcall-progress"></span>
+                    </div>
+                </article>
+            </div>
+            <p class="status-note" id="dashboard-status" role="status">カード一覧を読み込んでいます。</p>
+        </section>
+    </main>
+    <script src="../../js/home/module/headermodule/headermodule.js"></script>
+    <script src="../../js/home/api-client.js"></script>
+    <script src="../../js/home/dashboard.js"></script>
+</body>
+</html>

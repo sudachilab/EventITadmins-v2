@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>管理機能の詳細 | EventITadmins</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../css/home/module/header/header.css">
+    <link rel="stylesheet" href="../../css/home/admin-pages.css">
+</head>
+<body>
+    <div id="header"></div>
+    <main class="admin-page">
+        <div class="admin-container">
+            <nav class="admin-breadcrumb" aria-label="パンくずリスト">
+                <a href="./main.html">Adminトップ</a><span aria-hidden="true">/</span>
+                <a href="./management.html">管理</a><span aria-hidden="true">/</span><span>管理機能の詳細</span>
+            </nav>
+            <header class="admin-page-header">
+                <div>
+                    <p class="admin-eyebrow">ADMINISTRATION DETAIL</p>
+                    <h1>管理機能の詳細</h1>
+                    <p class="admin-lead">管理機能の権限境界と、EventIT連携の現在の制約を確認できます。</p>
+                </div>
+            </header>
+            <section class="admin-card">
+                <h2>管理者アカウント</h2>
+                <dl class="admin-definition">
+                    <dt>ログイン</dt><dd>Googleログインのみを使用します。アプリからGoogleアカウントやパスワードは作成しません。</dd>
+                    <dt>管理者の追加</dt><dd>対象ユーザーがGoogleログインした後、Firebase Auth UIDと確認済みメールアドレスをオーナーが許可リストへ登録します。</dd>
+                    <dt>オーナー権限</dt><dd>管理者追加・無効化はFirestoreルールでオーナーに限定します。アプリからオーナー権限を付与することはできません。</dd>
+                    <dt>共通設定</dt><dd>初期セッション名と標準時間を保存し、新規セッション作成時の初期値に使用します。既存セッションとQR期限は変更しません。</dd>
+                </dl>
+            </section>
+            <section class="admin-card">
+                <h2>初期オーナー設定手順</h2>
+                <ol>
+                    <li>Firebase ConsoleでEventITadmins専用プロジェクトを選択し、EventIT本体のプロジェクトでないことを確認します。</li>
+                    <li>オーナーにする本人がGoogleログインを一度行い、Authenticationのユーザー一覧からUIDとメールアドレスを確認します。</li>
+                    <li>EventITadminsのFirestore（既定データベース）で <code>adminUsers/{uid}</code> を作成または更新し、<code>active: true</code>、<code>email: Authenticationのメールアドレスと完全一致</code>、<code>role: "owner"</code> を設定します。</li>
+                    <li>そのユーザーで再ログインし、管理画面で他のGoogleログイン済みユーザーを登録します。</li>
+                </ol>
+                <p class="admin-notice admin-notice-warning">この初期設定はEventITadmins側だけで行ってください。EventIT本体のFirestoreは変更しません。Firestore Rulesの適用は本番作業にあたるため、この開発作業では実施していません。</p>
+            </section>
+            <p class="admin-notice admin-notice-warning">参加者同期は停止中です。EventIT本体の participants / creator_auth を読み取る既存の許可経路を確認できていません。EventIT本体の設定・Rules・データを変更せずに実装するには、両コレクションを返す既存の読み取り専用API（接続先・認証方式・レスポンス仕様）か、Googleログインユーザーに対して両コレクションの読み取りを現行Rulesが許可していることの確認が必要です。Cloud Functionsを新設する方式はSpark運用要件に含められないため使用しません。条件が確認できるまでEventIT本体には接続しません。</p>
+            <div class="admin-actions">
+                <a class="admin-button admin-button-secondary" href="./management.html">管理画面へ戻る</a>
+                <a class="admin-button admin-button-secondary" href="./main.html">Adminトップへ戻る</a>
+            </div>
+        </div>
+    </main>
+    <script src="../../js/home/module/headermodule/headermodule.js"></script>
+    <script src="../../js/home/admin-pages.js"></script>
+</body>
+</html>
