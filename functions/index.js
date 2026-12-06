@@ -27,7 +27,6 @@ const SOURCE_PROJECT_ID = "eventit-b170f";
 const MAX_BODY_SIZE = 65536;
 const DEFAULT_REGION = "asia-northeast2";
 const ID_PATTERN = "[A-Za-z0-9_-]+";
-const ADMIN_EMAILS_PARAM = defineString("ADMIN_EMAILS");
 const PUBLIC_BASE_URL_PARAM = defineString("PUBLIC_BASE_URL", { default: "" });
 
 const defaultApp = getApps().find(app => app.name === "[DEFAULT]") || initializeApp();
@@ -38,7 +37,10 @@ const sourceDb = getFirestore(sourceApp);
 
 const verifyAdmin = createAdminVerifier({
     verifyIdToken: token => getAuth(defaultApp).verifyIdToken(token, true),
-    getAdminEmails: () => process.env.ADMIN_EMAILS || ADMIN_EMAILS_PARAM.value() || ""
+    getAdminUser: async uid => {
+        const snapshot = await db.collection("adminUsers").doc(uid).get();
+        return snapshot.exists ? snapshot.data() : null;
+    }
 });
 
 function jsonValue(value) {

@@ -2,7 +2,7 @@
 
 const { ApiError } = require("./domain");
 
-function createAdminVerifier({ verifyIdToken, getAdminEmails }) {
+function createAdminVerifier({ verifyIdToken, getAdminUser }) {
     return async function verifyAdmin(req) {
         const authorization = req.get("Authorization") || "";
         if (!authorization.startsWith("Bearer ")) {
@@ -16,24 +16,27 @@ function createAdminVerifier({ verifyIdToken, getAdminEmails }) {
             throw new ApiError(401, "認証情報が無効または期限切れです。");
         }
 
-        const adminEmails = (getAdminEmails() || "")
-            .split(",")
-            .map(email => email.trim().toLocaleLowerCase("en-US"))
-            .filter(Boolean);
-        if (!adminEmails.length) {
-            throw new ApiError(503, "管理者許可リストが設定されていません。");
-        }
-        const email = typeof decoded.email === "string" ? decoded.email.toLocaleLowerCase("en-US") : "";
-        if (!email || decoded.email_verified !== true) {
+        if (
+            typeof decoded.uid !== "string"
+            || !decoded.uid
+            || typeof decoded.email !== "string"
+            || decoded.email_verified !== true
+        ) {
             throw new ApiError(401, "確認済みのアカウントが必要です。");
         }
-        if (!adminEmails.includes(email)) {
+
+        const admin = await getAdminUser(decoded.uid);
+        if (
+            !admin
+            || admin.active !== true
+            || admin.email !== decoded.email
+        ) {
             throw new ApiError(403, "この操作を行う権限がありません。");
         }
 
         return {
             uid: decoded.uid,
-            email,
+            email: decoded.email,
             name: typeof decoded.name === "string" ? decoded.name : "",
             picture: typeof decoded.picture === "string" ? decoded.picture : ""
         };

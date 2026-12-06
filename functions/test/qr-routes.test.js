@@ -29,13 +29,13 @@ function makeResponse() {
     };
 }
 
-function makeVerifier(tokenClaims) {
+function makeVerifier(tokenClaims, adminUsers = {}) {
     return createAdminVerifier({
         verifyIdToken: async token => {
             if (!tokenClaims[token]) throw new Error("invalid token");
             return tokenClaims[token];
         },
-        getAdminEmails: () => "admin@example.com"
+        getAdminUser: async uid => adminUsers[uid] || null
     });
 }
 
@@ -71,13 +71,15 @@ test("QR registration rejects a verified non-admin token", async () => {
     assert.equal(processed, false);
 });
 
-test("QR registration continues for an allowlisted verified administrator", async () => {
+test("QR registration continues for an active Firebase admin registry user", async () => {
     const response = makeResponse();
     let receivedBody;
     const req = makeRequest("POST", "/api/public/qr/process", "Bearer administrator");
     const handled = await handleQrRoute(req, response, { token: "qr-token" }, {
         verifyAdmin: makeVerifier({
-            administrator: { uid: "admin", email: "ADMIN@example.com", email_verified: true }
+            administrator: { uid: "admin", email: "admin@example.com", email_verified: true }
+        }, {
+            admin: { active: true, email: "admin@example.com", role: "owner" }
         }),
         previewQr: async () => ({}),
         processQr: async body => {
@@ -92,6 +94,46 @@ test("QR registration continues for an allowlisted verified administrator", asyn
     assert.deepEqual(receivedBody, { token: "qr-token" });
     assert.equal(response.statusCode, 200);
     assert.deepEqual(response.body, { step: "reception" });
+});
+
+test("QR registration rejects inactive or email-mismatched admin registry users", async t => {
+    const cases = [
+        {
+            name: "inactive",
+            admin: { active: false, email: "admin@example.com" }
+        },
+        {
+            name: "email mismatch",
+            admin: { active: true, email: "other@example.com" }
+        }
+    ];
+
+    for (const { name, admin } of cases) {
+        await t.test(name, async () => {
+            let processed = false;
+            await assert.rejects(
+                handleQrRoute(
+                    makeRequest("POST", "/api/public/qr/process", "Bearer administrator"),
+                    makeResponse(),
+                    { token: "qr-token" },
+                    {
+                        verifyAdmin: makeVerifier({
+                            administrator: {
+                                uid: "admin",
+                                email: "admin@example.com",
+                                email_verified: true
+                            }
+                        }, { admin }),
+                        previewQr: async () => ({}),
+                        processQr: async () => { processed = true; },
+                        sendJson: () => {}
+                    }
+                ),
+                error => error.statusCode === 403
+            );
+            assert.equal(processed, false);
+        });
+    }
 });
 
 test("QR preview remains public and read-only", async () => {
